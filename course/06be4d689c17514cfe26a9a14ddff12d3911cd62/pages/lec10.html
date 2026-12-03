@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<title>复习与总结</title>
+
+		<link rel="stylesheet" href="../dist/reset.css">
+		<link rel="stylesheet" href="../dist/reveal.css">
+		<link rel="stylesheet" href="../dist/theme/solarized.css">
+		<link rel="stylesheet" href="../css/logo.css">
+		<link rel="stylesheet" href="../css/font.css">
+		<link rel="stylesheet" href="../css/color.css">
+		<link rel="stylesheet" href="../css/margin.css">
+		<link rel="stylesheet" href="../css/table.css">
+		<link rel="stylesheet" href="../css/main.css">
+		<link rel="stylesheet" href="../plugin/toc-progress/toc-progress.css">
+
+		<!-- Theme used for syntax highlighted code -->
+		<!--link rel="stylesheet" href="plugin/highlight/monokai.css"-->
+
+
+		<script src="../plugin/font-awesome/all.min.js"></script>
+		<link rel="stylesheet" href="../font-awesome/all.min.css">
+		<!-- Custom controls plugin is used to for opening and closing annotation modes. -->
+		<script src="../dist/customcontrols/plugin.js"></script>
+		<link rel="stylesheet" href="../dist/customcontrols/style.css">
+		<!-- Chalkboard plugin -->
+		<script src="../dist/chalkboard/plugin.js"></script>
+		<link rel="stylesheet" href="../dist/chalkboard/style.css">
+
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+				<section data-markdown="lec10.md"
+					data-separator="^\n\n\n"
+					data-separator-vertical="^\n\n\n\n\n\n\n"
+					data-separator-notes="^Note:"
+					data-charset="utf-8" data-transition="none">
+				</section>
+			</div>
+		</div>
+
+		<script src="../dist/reveal.js"></script>
+		<script src="../plugin/notes/notes.js"></script>
+		<script src="../plugin/markdown/markdown.js"></script>
+		<script src="../plugin/highlight/highlight.js"></script>
+		<script src="../plugin/math/math.js"></script>
+		<script>
+			// More info about initialization & config:
+			// - https://revealjs.com/initialization/
+			// - https://revealjs.com/config/
+			Reveal.initialize({
+				hash: true,
+				slideNumber: 'c/t',
+				controls: true,
+				progress: true,
+				history: true,
+				center: true,
+				katex: {
+					local: '..', // Loads KaTeX scripts, styles and fonts from ../dist/.
+					ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+				},
+				dependencies: [
+					//{ src: 'lib/js/classList.js', condition: function() { return !document.body.classList; } },
+					//{ src: 'plugin/markdown/marked.js', condition: function() { return !!document.querySelector( '[data-markdown]' ); } },
+					//{ src: 'plugin/markdown/markdown.js', condition: function() { return !!document.querySelector( '[data-markdown]' ); } },
+					//{ src: 'plugin/highlight/highlight.js', async: true, callback: function() { hljs.initHighlightingOnLoad(); } },
+					//{ src: 'plugin/zoom-js/zoom.js', async: true, condition: function() { return !!document.body.classList; } },
+					//{ src: 'plugin/notes/notes.js', async: true, condition: function() { return !!document.body.classList; } },
+
+					// TOC-Progress plugin
+					{ src: '../plugin/toc-progress/toc-progress.js', async: true, callback: function() { toc_progress.initialize();  } }
+				],
+				/*customcontrols: {
+					controls: [
+					{ icon: '<i class="fa fa-pen-square"></i>',
+						title: 'Toggle chalkboard (B)',
+						action: 'RevealChalkboard.toggleChalkboard();'
+					},
+					{ icon: '<i class="fa fa-pen"></i>',
+						title: 'Toggle notes canvas (C)',
+						action: 'RevealChalkboard.toggleNotesCanvas();'
+					}
+					]
+				},
+				chalkboard: {
+					// add configuration herex
+					boardmarkerWidth: 3,
+					chalkWidth: 7,
+					chalkEffect: 0.0,
+					storage: null,
+					src: null,
+					readOnly: undefined,
+					transition: 800,
+					theme: "chalkboard",
+					background: [ 'rgba(127,127,127,.1)' , path + 'img/blackboard.png' ],
+					grid: { color: 'rgb(50,50,10,0.5)', distance: 80, width: 2},
+					eraser: { src: path + 'img/sponge.png', radius: 20},
+					boardmarkers : [
+							{ color: 'rgba(100,100,100,1)', cursor: 'url(' + path + 'img/boardmarker-black.png), auto'},
+							{ color: 'rgba(30,144,255, 1)', cursor: 'url(' + path + 'img/boardmarker-blue.png), auto'},
+							{ color: 'rgba(220,20,60,1)', cursor: 'url(' + path + 'img/boardmarker-red.png), auto'},
+							{ color: 'rgba(50,205,50,1)', cursor: 'url(' + path + 'img/boardmarker-green.png), auto'},
+							{ color: 'rgba(255,140,0,1)', cursor: 'url(' + path + 'img/boardmarker-orange.png), auto'},
+							{ color: 'rgba(150,0,20150,1)', cursor: 'url(' + path + 'img/boardmarker-purple.png), auto'},
+							{ color: 'rgba(255,220,0,1)', cursor: 'url(' + path + 'img/boardmarker-yellow.png), auto'}
+					],
+					chalks: [
+							{ color: 'rgba(255,255,255,0.5)', cursor: 'url(' + path + 'img/chalk-white.png), auto'},
+							{ color: 'rgba(96, 154, 244, 0.5)', cursor: 'url(' + path + 'img/chalk-blue.png), auto'},
+							{ color: 'rgba(237, 20, 28, 0.5)', cursor: 'url(' + path + 'img/chalk-red.png), auto'},
+							{ color: 'rgba(20, 237, 28, 0.5)', cursor: 'url(' + path + 'img/chalk-green.png), auto'},
+							{ color: 'rgba(220, 133, 41, 0.5)', cursor: 'url(' + path + 'img/chalk-orange.png), auto'},
+							{ color: 'rgba(220,0,220,0.5)', cursor: 'url(' + path + 'img/chalk-purple.png), auto'},
+							{ color: 'rgba(255,220,0,0.5)', cursor: 'url(' + path + 'img/chalk-yellow.png), auto'}
+					]
+				},*/
+
+				// Learn about plugins: https://revealjs.com/plugins/
+				plugins: [ RevealMarkdown, RevealHighlight, RevealNotes, RevealMath.KaTeX, RevealCustomControls ]
+			});
+		</script>
+	</body>
+</html>

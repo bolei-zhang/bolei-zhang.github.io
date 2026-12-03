@@ -1,0 +1,218 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{array}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[thmmarks,amsmath]{ntheorem}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage{bbm}
+\usepackage{multirow}
+
+%\usepackage{dutchcal}
+%\usepackage{boondox-calo}
+\newcommand{\qedwhite}{\hfill \ensuremath{\Box}}
+
+\theorembodyfont{\upshape}
+\theoremseparator{:}
+\newtheorem{theorem}{Theorem}
+\newtheorem{problem}{Problem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+%\newtheorem{corollary}{Corollary}
+\newtheorem*{proof}{Proof}
+\newtheorem*{solution}{Solution}
+%\newtheorem{proof}{Proof}[section]
+
+%\newtheorem{proof}{\it Proof}
+\newtheorem{corollary}{Corollary}
+
+\newcommand\mycommfont[1]{\footnotesize\ttfamily\textcolor{black}{#1}}
+\SetCommentSty{mycommfont}
+
+\title{Optimization Methods - Convex Optimization Problems}
+\author{Bolei Zhang}
+
+\begin{document}
+\maketitle
+
+
+
+\section{Convex models and equivalent formulations}
+In standard convex form, minimize convex $f_0$ subject to convex
+inequalities $f_i(x)\le0$ and affine equalities $Ax=b$. The intersection
+of the domains and constraints is convex. For differentiable $f_0$ the
+first-order condition on a convex feasible set $C$ is
+\[
+ \nabla f_0(x^\star)^T(y-x^\star)\ge0\qquad(y\in C).
+\]
+Necessity follows by taking a directional derivative along a feasible
+segment. The first-order convexity inequality proves sufficiency.
+For $C=\mathbb R^n$, the condition reduces to $\nabla f_0(x^\star)=0$.
+
+\begin{itemize}
+\item A production schedule with linear profit and resource limits is an LP.
+Replacing the objective by $\tfrac12 x^TPx+q^Tx+r$ gives a convex QP when
+$P\succeq0$. In portfolio selection, the variance $x^T\Sigma x$ is convex
+because $\Sigma$ is a covariance matrix. A mean-return floor
+$\bar p^Tx\ge r_{\min}$ and a budget equality are affine constraints.
+\item Least squares minimizes $\|Xw-y\|_2^2$. Every minimizer solves
+$X^TXw=X^Ty$, and full column rank gives a unique solution.
+Ridge adds $\lambda\|w\|_2^2$ and gives a positive definite Hessian when
+$\lambda>0$. LASSO adds $\lambda\|w\|_1$, which is convex and encourages
+sparse coefficients through its kink at zero.
+\item For a geometric program with positive variables, put $x_i=e^{z_i}$.
+A monomial $cx^a$ has logarithm $\log c+a^Tz$, and a posynomial becomes
+a log-sum-exp after applying the logarithm. Thus minimizing a posynomial
+with posynomial upper bounds and monomial equalities gives a convex
+problem in $z$. In the circuit example the constraint becomes
+$\log(e^{-0.8z_1}+4e^{0.5z_2})\le0$.
+\item Maximum entropy on a simplex maximizes $-\sum_i p_i\log p_i$,
+using $0\log0=0$. With three outcomes and $p_1=0.7$, symmetry and strict
+concavity give $p_2=p_3=0.15$.
+\end{itemize}
+
+\section{Integer and policy optimization}
+Integer decisions generally give a nonconvex feasible set even with
+linear objectives and constraints. In reinforcement learning, a trajectory
+$\tau$ has distribution $p_\theta$ induced by the policy and environment,
+and the objective is
+\[
+ \max_\theta\ \mathbb E_{\tau\sim p_\theta}
+ \left[\sum_{t=0}^{T-1}\gamma^t r_t\right].
+\]
+For an example with verifiable rewards, a language model receives one point
+when its generated answer passes a verifier and zero otherwise. The
+objective can subtract $\beta$ times the expected KL divergence to a
+reference policy. With a uniform reference on finitely many outcomes,
+negative KL equals entropy plus a constant. The objective is generally
+nonconvex in the parameters of a neural policy. Lecture 9 develops the
+training objective and policy update.
+
+\section{Solutions}
+\begin{theorem}
+Any locally optimal point is also (globally) optimal in the convex optimization problem.
+\end{theorem}
+\begin{proof}
+Suppose that $x$ is locally optimal for a convex optimization problem, i.e., $x$ is feasible and
+$$
+f_0(x) = \inf\{f_0(z) | z~ \text{feasible}, || z- x||_2 \leq R\}, 
+$$
+for some $R > 0$. Now suppose that $x$ is not globally optimal, i.e., there is a feasible $y$ such that $f_0(y) < f_0(x)$. Evidently $||y - x||_2 > R$, since otherwise $f_0(x) \leq f_0(y)$. Consider the point $z$ given by
+$$
+z = (1 -\theta)x + \theta y, \theta = \frac{R}{2||y -x||_2}.
+$$
+Then we have $||z -x||_2 = R/2 < R$, and by convexity of the feasible set, $z$ is feasible. By convexity of f0 we have
+$$
+f_0(z) \leq (1 -\theta)f_0(x) + \theta f_0(y) < f_0(x),
+$$
+which is contradiction. Hence, there exists no feasible $y$ with $f_0(y) < f_0(x)$, i.e., $x$ is globally optimal.
+
+\end{proof}
+
+
+\begin{problem}
+Consider the following optimization problem:
+\begin{equation}
+\begin{aligned}
+    \min \quad &f_0(x_1, x_2)\\
+     \text{s.t.} \quad & 2x_1+x_2 \geq 1\\
+    & x_1 + 3x_2 \geq 1\\
+    & x_1 \geq 0, x_2 \geq 0,
+\end{aligned}
+\end{equation}
+Get the feasible set of the above problem. And get the optimal solution set and optimal value w.r.t. different objective functions.
+
+\noindent(1) $f_0(x_1, x_2) = x_1+x_2$;\\
+(2) $f_0(x_1, x_2) = -x_1-x_2$;\\
+(3) $f_0(x_1, x_2) = x_1$;\\
+(4) $f_0(x_1, x_2) = \max \{x_1, x_2\}$;\\
+(5) $f_0(x_1, x_2) = x_1^2+9x_2^2$;
+\end{problem}
+\begin{solution}
+The feasible set is $\{(x_1, x_2)| 2x_1+x_2\geq 1, x_1+3x_2\geq 1, x_1 \geq 0, x_2 \geq 0\}$.
+
+(1) This is a linear programming problem, the optimal solution is at one of the vertices of the feasible set. The optimal solution is $(2/5, 1/5)$. The optimal value is $3/5$;
+
+(2) Along $(x_1,x_2)=(t,t)$ for $t\ge1$, the objective is $-2t$. The infimum is $-\infty$ and the solution set is empty;
+
+(3) The optimal solution set is $\{(x_1, x_2)|x_1=0, x_2\geq1\}$. The optimal value is 0;
+
+(4) Every feasible point satisfies
+$1\le 2x_1+x_2\le 3\max(x_1,x_2)$. The feasible point $(1/3,1/3)$
+attains the lower bound $1/3$. Equality forces both coordinates to
+equal $1/3$.
+
+(5) By Cauchy--Schwarz, $1\le(x_1+3x_2)^2\le2(x_1^2+9x_2^2)$.
+Equality requires $x_1=3x_2$ and $x_1+3x_2=1$, yielding $(1/2,1/6)$.
+This point satisfies the other inequalities and attains $1/2$.
+
+\end{solution}
+
+
+\begin{problem}
+The Traveling Salesman Problem: A traveling salesman wants to start from home and visit the other $(n - 1)$ cities at the lowest cost and finally return home. Denote the traveling cost from city $i$ to city $j$ as $d_{ij}$, and use $x_{ij}$ to represent whether he travels from city $i$ to city $j$. Please find the path with the minimum cost such that the traveling salesman visits each city exactly once.
+\end{problem}
+\begin{solution}
+
+(1) MTZ formulation
+
+Use dummy variable $u_i$ to represent the visiting order of each city. Count from city $1$; $u_i < u_j$ indicates that city $i$ is visited before city$j$.
+
+$$\begin{aligned}
+    \min \quad &\sum_{i=1}^n\sum_{j=1, j\neq i}^n d_{ij}x_{ij}\\
+    \text{s.t.}\quad & x_{ij} \in \{0, 1\}\\
+                     & \sum_{j=1, j\neq i}^n x_{ij} = 1, i=1,..., n\\
+                     & \sum_{i=1, i\neq j}^n x_{ij} = 1, j=1,..., n\\
+                     & u_i-u_j +1 \leq (n-1)(1-x_{ij}), i\neq j, 2\leq i \leq n, 2\leq j \leq n.\\
+                     & 2\leq u_i \leq n, 2\leq i \leq n
+\end{aligned}$$
+
+
+(2) DFJ formulation. The last constraint applies to every proper subset $Q$ of the cities with at least two elements.
+
+$$\begin{aligned}
+    \min \quad &\sum_{i=1}^n\sum_{j=1, j\neq i}^n d_{ij}x_{ij}\\
+    \text{s.t.}\quad & x_{ij} \in \{0, 1\}\\
+                     & \sum_{j=1, j\neq i}^n x_{ij} = 1, i=1,..., n\\
+                     & \sum_{i=1, i\neq j}^n x_{ij} = 1, j=1,..., n\\
+                     & \sum_{i\in Q}\sum_{j\neq i, j\in Q} x_{ij} \le |Q|-1,\quad 2\le |Q|\le n-1
+\end{aligned}$$
+\end{solution}
+
+\begin{problem}
+The Max Flow Problem: Given a directed connected graph $G=(V,E)$, the non-negative number $c_{ij}$ on each edge $(v_i, v_j)$ of $G$ is called the capacity of the edge. For any edge $(v_i, v_j)$ in $G$, there is a flow $f_{ij}$, and the flow cannot exceed the capacity of the edge. Find the maximum flow from the source node $s$ to the target node $t$. Except for the source node and the target node, the inflow of each vertex is equal to the outflow.
+\end{problem}
+\begin{solution}
+Denote the set of incoming edges to vertex $v$ as $E^-(v)$ and the set of outgoing edges from vertex $v$ as $E^+(v)$.
+
+$$\begin{aligned}
+\max \quad &\sum_{(s,v)\in E^+(s)} f_{sv}-\sum_{(u,s)\in E^-(s)} f_{us}, \\
+\text{s.t.} \quad & 0\leq f_{ij}\leq c_{ij}, \forall (v_i, v_j) \in E,\\
+& \sum_{(u, v)\in E^-(v)} f_{uv}=\sum_{(v, w)\in E^+(v)} f_{vw}, \forall v\in V\setminus\{s,t\}
+\end{aligned}$$
+\end{solution}
+
+\end{document}

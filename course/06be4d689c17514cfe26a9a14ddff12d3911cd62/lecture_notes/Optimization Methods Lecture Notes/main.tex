@@ -1,0 +1,341 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{array}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[thmmarks,amsmath]{ntheorem}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage{bbm}
+\usepackage{multirow}
+
+%\usepackage{dutchcal}
+%\usepackage{boondox-calo}
+\newcommand{\qedwhite}{\hfill \ensuremath{\Box}}
+
+\theorembodyfont{\upshape}
+\theoremseparator{:}
+\newtheorem{theorem}{Theorem}
+\newtheorem{problem}{Problem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+%\newtheorem{corollary}{Corollary}
+\newtheorem*{proof}{Proof}
+\newtheorem*{solution}{Solution}
+%\newtheorem{proof}{Proof}[section]
+
+%\newtheorem{proof}{\it Proof}
+\newtheorem{corollary}{Corollary}
+
+\newcommand\mycommfont[1]{\footnotesize\ttfamily\textcolor{black}{#1}}
+\SetCommentSty{mycommfont}
+
+\title{Optimization Methods}
+\author{Bolei Zhang}
+
+\begin{document}
+\maketitle
+
+\section{Course map}
+The course comprises 24 hours of lectures and four two-hour labs. It begins with
+convex models and optimality certificates, then moves to deterministic and
+stochastic algorithms, deep networks, and language model training. The outline
+below uses the numbering of the slide decks.
+\begin{description}
+\item[Lectures 0--1] Course introduction and mathematical modeling.
+\item[Lecture 2] Convex sets and convex functions. Use both the Convex Set and
+Convex Functions handouts in this folder. The first carries the older Lecture 1
+label and also includes function exercises.
+\item[Lectures 3--4] Convex optimization models, Lagrangian duality, and KKT
+conditions. The Lecture 4 handout covers both parts of the duality slides.
+\item[Lectures 5--6] Gradient, Newton, and subgradient methods, followed by
+equality-constrained Newton, barrier methods, and projected gradient.
+\item[Lectures 7--9] Stochastic optimization, deep learning and backpropagation,
+and language model optimization from pretraining to verifiable rewards.
+\item[Lecture 10] Review. The separate Combinatorics handout contains the
+vertex-cover material listed in the review slides.
+\end{description}
+See the course introduction slides for assessment and lab arrangements.
+
+\section{Modeling an optimization problem}
+Choose decision variables $x$, a domain $D$, an objective $f_0$, and
+constraints $f_i(x)\le0$ and $h_j(x)=0$. A point in $D$ satisfying all
+constraints is feasible. A local minimizer has the lowest objective among
+feasible points in a neighborhood, and a global minimizer has the lowest
+objective over the full feasible set.
+
+\begin{itemize}
+\item Study scheduling. Allocate $x_i\ge0$ hours to each of four subjects.
+Maximize $\sum_i f_i(x_i)$ subject to $\sum_i x_i\le70$ and
+$f_i(x_i)\ge60$. If the score curves $f_i$ are concave, this is a convex
+formulation after changing the sign of the objective.
+\item Data-center latency. Minimize $\sum_i d_i(x_i)$ subject to
+$\sum_i x_i\le C$ and $\ell_i\le x_i\le u_i$. Convex decreasing latency
+curves give a convex resource-allocation problem.
+\item Image classification. Fit the parameters $\theta$ by minimizing
+$-N^{-1}\sum_{i=1}^N\log q_\theta(y_i\mid x_i)$. The same objective can
+lead to different optimization problems depending on the model $q_\theta$.
+\end{itemize}
+
+Classify a formulation by the variables (continuous or discrete), curvature
+(convex or nonconvex), differentiability (smooth or nonsmooth), and whether the
+objective involves deterministic data or expectations. In least squares the
+loss is $\|Ax-b\|_2^2$. Sparse regression adds an $\ell_1$ penalty, and
+low-rank matrix recovery can use the nuclear norm as a convex surrogate for
+rank. These choices determine which solvers and optimality tests apply.
+
+\section{Review checklist}
+\begin{enumerate}
+\item Prove convexity from the line-segment definition or a
+convexity-preserving operation. For functions, check the domain before
+applying gradient or Hessian tests.
+\item Put the problem in standard form, identify feasible points, and
+distinguish the infimum from attainment. In convex minimization every local
+minimizer is global.
+\item Form the Lagrangian and compute its infimum over the primal domain.
+Use dual feasibility for a lower bound, Slater's condition for strong duality,
+and the KKT conditions to verify a candidate.
+\item Choose a direction, step size, and stopping rule. Use the constraint
+geometry to decide whether to preserve equality, maintain a strict interior,
+or project. For stochastic methods, distinguish the cost per iteration from
+the number of iterations.
+\end{enumerate}
+
+
+\section{Convex Sets}
+
+\begin{problem}
+The solution set of linear equations is affine set.
+\end{problem}
+\begin{solution}
+Let $C=\{x|Ax=b\}$ be the solution set of linear equations, where $A\in R^{m\times n}$ and $b\in R^m$. Suppose $x_1, x_2 \in C, i.e., A x_1=b, A x_2=b$. Then for any $\theta$, we have
+
+\begin{equation}
+\begin{aligned}
+    A(\theta x_1 + (1-\theta) x_2) &= \theta A x_1 + (1-\theta)A x_2\\
+    &=\theta b + (1-\theta)b\\
+    &=b
+\end{aligned}
+\end{equation}
+which shows that the affine combination $\theta x_1 +(1-\theta)x_2$ is also in $C$. 
+\end{solution}
+
+\begin{problem}
+The set of symmetric semi-positive definite matrices is a convex cone.
+\end{problem}
+\begin{solution}
+Let $S_+^n = \{X\in S^n|X \succeq 0\}$. For any two points $X_1, X_2 \in S_+^n$, let $X = \theta_1 X_1 + \theta_2 X_2$, where $\theta_1 \geq 0, \theta_2 \geq 0$. Then, for any non-zero vector $v$, there is
+
+\begin{equation}
+\begin{aligned}
+    v^TXv &= v^T(\theta_1X_1+\theta_2X_2)v \\
+    & = \theta_1 v^TX_1v +\theta_2 v^TX_2 v \\&\geq 0
+\end{aligned}
+\end{equation}
+Therefore, $S_+^n$ is a convex cone.
+\end{solution}
+
+\begin{problem}
+The ball is a convex set.
+\end{problem}
+\begin{proof}
+For any two points $x_1, x_2 \in B(x_c, r)$. Let $x = \theta x_1 + (1-\theta) x_2$, where $0\leq \theta \leq 1$. We have 
+
+\begin{equation}
+\begin{aligned}
+||x - x_c||_2 &= || \theta x_1 + (1-\theta) x_2 -x_c||_2\\
+& = ||\theta(x_1-x_c) + (1-\theta)(x_2-x_c)||_2\\
+& \leq \theta ||x_1-x_c||_2 + (1-\theta) ||x_2-x_c||_2
+&\leq r
+\end{aligned}
+\end{equation}
+\end{proof}
+
+\begin{theorem}
+The intersection of any number of convex sets is a convex set.
+\end{theorem}
+\begin{proof}
+Let $A = A_1 \cap A_2 \cap... \cap A_k$, where $A_i, i=1,..., k$ is convex set. For any two points $x_1, x_2 \in A$. Let $x = \theta x_1 + (1-\theta) x_2$, where $0\leq \theta \leq 1$. We have $x\in A_i, i=1, ..., k$. Therefore, there is $x\in A$. 
+\end{proof}
+
+
+\begin{problem}
+The affine operation of convex set is also convex set.
+\end{problem}
+\begin{solution}
+Recall that a function $f : R_n \rightarrow R_m$ is affine if it is a sum of a linear function and a constant, i.e., if it has the form $f(x) = Ax+b$, where $A \in R_{m\times n}$ and $b \in R_m$. Suppose $S \subseteq R_n$ is convex and $f : R_n \rightarrow R_m$ is an affine function. Then the image of $S$ under $f$ is
+$$f(S) = \{f(x) | x \in S\}.$$
+
+For any two points $x_1, x_2 \in S$, $0\leq \theta \leq 1$, there is $f(\theta x_1 + (1-\theta) x_2) = \theta Ax_1 + (1-\theta)A x_2 + b = \theta(Ax_1+b) + (1-\theta)(Ax_2+b) = \theta f(x_1) + (1-\theta)f(x_2)$, which proves the statement.
+\end{solution}
+
+
+\begin{problem}
+Determine whether the following sets are convex sets, polyhedra, and give a proof\\
+(1) $\{x\in R^n |\alpha \leq a^Tx \leq \beta \}$\\
+(2) $\{x\in R^n | \alpha_1^T x\leq b_1, a_2^Tx \leq b_2\}$. 
+\end{problem}
+\begin{solution}
+The first set is the intersection of the half-spaces $a^Tx\le\beta$
+and $-a^Tx\le-\alpha$. The second is given directly by two affine
+inequalities. Both are polyhedra and therefore convex.
+\end{solution}
+
+
+
+
+\section{Convex Functions}
+\begin{problem}
+Show that $f$ is convex if and only if every line restriction
+$g(t)=f(x+tv)$ is convex on its natural domain
+$\{t:x+tv\in\operatorname{dom} f\}$.
+\end{problem}
+\begin{solution}
+If $f$ is convex, the domain of $g$ is convex as an affine inverse
+image, and the convexity inequality for $g$ follows by applying that
+for $f$ to $x+t_1v$ and $x+t_2v$.
+
+Conversely, for arbitrary $x_1,x_2\in\operatorname{dom} f$, choose
+$x=x_1$ and $v=x_2-x_1$. The domain of this restriction includes
+$0$ and $1$ and, by convexity of that domain, all of $[0,1]$.
+Hence the segment from $x_1$ to $x_2$ is in $\operatorname{dom} f$ and
+\[
+ f((1-t)x_1+tx_2)=g(t)\le(1-t)g(0)+tg(1)
+ =(1-t)f(x_1)+tf(x_2).
+\]
+\end{solution}
+
+\begin{theorem}
+First order condition: For a differentiable function $f$, if dom $f$ is a convex set, then $f$ is a convex function $\iff$ $f(y)\geq f(x)+\nabla f(x)^T(y-x), \forall x, y \in \text{dom} f$.
+\end{theorem}
+\begin{proof}
+First consider the case $n = 1$: We show that a differentiable function $f : R \rightarrow R $ is convex if and only if
+\begin{equation}
+\label{eq.1}
+    f(y) \geq f(x)+f'(x)(y-x)
+\end{equation}
+for all $x$ and $y$ in $\text{dom} f$.
+
+Assume first that $f$ is convex and $x, y \in \text{dom} f$ . Since $\text{dom} f$ is convex (i.e., an interval), we conclude that for all $0 < t \leq 1, x+t(y-x) \in \text{dom} f$, and by convexity of $f$,
+\begin{equation}
+    f(x+t(y-x)) \leq (1-t)f(x) + tf(y).
+\end{equation}
+If we divide both sides by $t$, we obtain
+\begin{equation}
+    f(y) \geq f(x) +\frac{f(x+t(y-x))-f(x)}{t},
+\end{equation}
+and taking the limit as $t\rightarrow 0$ yields (\ref{eq.1}).
+
+To show sufficiency, assume the function satisfies (\ref{eq.1}) for all $x$ and $y$ in $\text{dom} f$ (which is an interval). Choose any $x\neq y$, and $0 \leq \theta \leq 1$, and let $z = \theta x+(1-\theta)y$. Applying (\ref{eq.1}) twice yields
+\begin{equation}
+    f(x) \geq f(z) + f'(z)(x-z), f(y) \geq f(z) + f'(z)(y-z).
+\end{equation}
+Multiplying the first inequality by $\theta$, the second by $1-\theta$, and adding them yields 
+\begin{equation}
+\theta f(x) + (1-\theta)f(y) \geq f(z),
+\end{equation}
+which proves that $f$ is convex.
+
+Now we can prove the general case, with $f : R^n \rightarrow R$. Let $x, y \in R^n$ and consider $f$ restricted to the line passing through them, i.e., the function defined by $g(t) = f(ty + (1-t)x)$, so $g'(t) = \nabla f(ty + (1-t)x)^T (y-x)$.
+
+First assume $f$ is convex, which implies $g$ is convex, so by the argument above we have $g(1)\geq g(0) + g'(0)$, which means
+\begin{equation}
+ f(y) \geq f(x) + \nabla f(x)^T (y-x).   
+\end{equation}
+
+Now assume that this inequality holds for any $x$ and $y$, so if $ty + (1-t)x \in \text{dom} f$, and $\tilde{t}y + (1-\tilde{t})x \in \text{dom} f$, we have
+\begin{equation}
+f(ty+(1-t)x) \geq f(\tilde{t}y+(1-\tilde{t})x)+\nabla f(\tilde{t}y+(1-\tilde{t})x)^T (y-x)(t-\tilde{t}),  
+\end{equation}
+i.e., $g(t) \geq g(\tilde{t}) + g'(\tilde{t})(t-\tilde{t})$. We have seen that this implies that $g$ is convex.
+
+\end{proof}
+\begin{definition}
+Norm functions.
+\end{definition}
+
+\begin{theorem}
+Norm functions are convex.
+\end{theorem}
+
+\begin{problem}
+Judge whether $f(x)=x^{-2}, x\neq 0$ is convex function.
+\end{problem}
+\begin{solution}
+The domain $\mathbb R\setminus\{0\}$ is not convex. Each restriction to a positive or negative half-line is convex because $f''(x)=6x^{-4}>0$.
+\end{solution}
+
+\begin{problem}
+$L0 norm$: $||x||_0$ is the number of non-zero elements in $x$. Explain that whether $L0$ norm is a norm function, whether it is a convex function.
+\end{problem}
+\begin{solution}
+The count does not scale with nonzero scalar multiplication, so it fails norm homogeneity. For any $x\ne0$, its value at $x/2$ is the value at $x$, which exceeds the average of its values at $0$ and $x$.
+\end{solution}
+
+\begin{problem}
+$f(x, y) = \frac{x^2}{y}$, $y>0$ is a convex function.
+\end{problem}
+\begin{solution}
+On $y>0$, the Hessian is $(2/y)(1,-x/y)^T(1,-x/y)$, which is positive semidefinite.
+\end{solution}
+
+\begin{theorem}
+If $f_1, f_2, ..., f_m$ are convex functions, then $f(x) = \max \{f_1(x), ..., f_m(x)\}$ is a convex function.
+\end{theorem}
+
+\begin{problem}
+Compute the conjugate of the functions:\\
+(1) $f(x) = ax+b, \text{dom}f = R$.\\
+(2) $f(x) = -\log x, \text{dom} f = R_{++}$
+\end{problem}
+
+\begin{problem}
+Determine whether the following functions are convex
+\begin{itemize}
+    \item $f(x) = e^x-1, x\in R$
+    \item $f(x_1, x_2) = x_1x_2, x_1, x_2\in R$
+    \item $h(z) = \log (\sum_{i=1}^k e^{z_i}), z_i \in R$
+\end{itemize}
+\end{problem}
+
+\begin{problem}
+The KL-divergence is convex $D_{KL}(u, v) = \sum_{i=1}^n (u_i \log\frac{u_i}{v_i}-u_i+v_i)$
+\end{problem}
+
+\begin{problem}
+Show that the saddle inequalities $L(x^\star,\nu)\le L(x^\star,\nu^\star)\le L(x,\nu^\star)$ imply equality of the minimax and maximin values.
+\end{problem}
+
+\section{Convex Optimization}
+Consult the Lecture 3 handout for standard form, LP and QP, log-transformed
+geometric programs, and the distinction between an unbounded infimum and
+a finite optimum. Its worked exercises include TSP and maximum flow.
+
+\section{Duality}
+Consult the Lecture 4 handout for lower bounds, complementary slackness,
+the SVM dual, and worked quadratic, entropy, and water-filling examples.
+
+
+\end{document}

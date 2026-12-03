@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage[english]{babel}
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\title{Optimization Methods --- Lecture 6: Constrained Optimization}
+\author{Bolei Zhang}
+\begin{document}
+\maketitle
+
+\section{Linear equality constraints}
+For $\min\{f(x):Ax=b\}$ with differentiable convex $f$, optimality is
+equivalent to $Ax^\star=b$ and
+$\nabla f(x^\star)+A^T\nu^\star=0$ for some multiplier $\nu^\star$.
+The gradient is orthogonal to the feasible directions $\ker A$.
+
+From a feasible $x_k$, minimize the quadratic Taylor model over $Ad=0$.
+With $H_k=\nabla^2 f(x_k)$, solve
+\[
+ \begin{bmatrix}H_k&A^T\\A&0\end{bmatrix}
+ \begin{bmatrix}d_k\\w_k\end{bmatrix}
+ =\begin{bmatrix}-\nabla f(x_k)\\0\end{bmatrix}.
+\]
+If $A$ has full row rank and $H_k$ is positive definite on $\ker A$,
+the system is nonsingular. The update $x_{k+1}=x_k+t_kd_k$ remains
+feasible for any step size. For a quadratic objective, the model is
+exact and a full step solves the problem whenever the stated
+nonsingularity conditions hold. For example, with
+$f(x)=\tfrac12(x_1^2+2x_2^2)$ and $x_1+x_2=1$, stationarity gives
+$x_1=2x_2$, so $x^\star=(2/3,1/3)$.
+
+The Lagrangian $L(x,\nu)=f(x)+\nu^T(Ax-b)$ also yields simultaneous
+primal descent and dual ascent:
+\begin{align*}
+ x_{k+1}&=x_k-t_k(\nabla f(x_k)+A^T\nu_k),\\
+ \nu_{k+1}&=\nu_k+t_k(Ax_k-b).
+\end{align*}
+The dual step uses the equality residual. Intermediate $x_k$ can be
+infeasible, and convergence depends on the problem and the step rule.
+
+\section{Logarithmic barriers}
+For convex inequalities $f_i(x)\le0$, start at a strictly feasible point
+and, for $\mu>0$, solve a sequence of subproblems
+\[
+ \min_{Ax=b}\ F_\mu(x),\qquad
+ F_\mu(x)=f_0(x)-\mu\sum_{i=1}^m\log(-f_i(x)),
+ \quad f_i(x)<0.
+\]
+The barrier diverges at the inequality boundary. Use a line search that
+keeps strict feasibility and reduce $\mu$ after approximately solving
+each subproblem, warm-starting at the previous minimizer. An exact
+subproblem minimizer satisfies stationarity with
+$\lambda_i=-\mu/f_i(x)>0$. Hence
+$-\lambda_i f_i(x)=\mu$ and the associated primal--dual gap is $m\mu$,
+which gives a stopping criterion for exact subproblem solves.
+Without affine equalities the barrier subproblem is unconstrained on
+its strict domain. With equalities, the preceding Newton system applies.
+
+\section{Projected gradient}
+For a nonempty closed convex set $C$, the Euclidean projection
+$P_C(z)=\arg\min_{u\in C}\tfrac12\|u-z\|_2^2$ exists and is unique.
+A projected-gradient iteration is
+\[
+ x_{k+1}=P_C(x_k-t_k\nabla f_0(x_k)).
+\]
+For a box, projection clips each coordinate to its allowed interval.
+For $[0,\infty)$ it maps $z$ to $\max(0,z)$, so the objective
+$f_0(x)=(x+1)^2$ has a projected fixed point at $x^\star=0$ even
+though $f_0'(0)=2$. In general, the projection optimality condition
+shows that a fixed point satisfies the feasible-direction inequality
+from Lecture 3. For convex $f_0$ this certifies optimality.
+
+\end{document}

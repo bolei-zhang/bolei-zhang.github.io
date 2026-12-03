@@ -1,0 +1,112 @@
+\documentclass{article}
+\usepackage[english]{babel}
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\title{Optimization Methods --- Lecture 8: Deep Learning and Optimization}
+\author{Bolei Zhang}
+\begin{document}
+\maketitle
+
+\section{Architecture and training loss}
+A two-layer network computes $z=W_1x+b_1$, $h=\phi(z)$, and
+$s=W_2h+b_2$. Without a nonlinear activation $\phi$, the two affine
+maps compose to one affine map. Common choices include
+$\sigma(u)=1/(1+e^{-u})$, $\tanh u$, and $\operatorname{ReLU}(u)=\max(0,u)$.
+Sigmoid and tanh saturate at large input magnitudes. ReLU has slope one
+on positive inputs and zero on negative inputs. Implementations commonly
+use slope zero at the kink.
+
+For class logits $s$ and target class $y$, the multiclass hinge loss is
+$\sum_{j\ne y}\max(0,1+s_j-s_y)$. Softmax cross-entropy is
+$-s_y+\log\sum_j e^{s_j}$ and its logit gradient is $p-e_y$, where $p$
+is the softmax vector and $e_y$ is the one-hot label. Compute the
+log-sum-exp after subtracting the largest logit for numerical stability.
+The empirical objective averages these losses over training examples.
+A penalty, such as squared weight norm, can limit model complexity.
+Generalization is measured on held-out data.
+
+\section{Reverse-mode differentiation}
+A forward pass evaluates the computation graph and caches values needed
+by local derivatives. A backward pass visits nodes in reverse topological
+order. For a vector node $z=f(x)$ with upstream gradient $\bar z$,
+the contribution to $\bar x$ is $J_f(x)^T\bar z$. Contributions from
+multiple outgoing edges are added. For $f=(x+y)z$ at $(-2,5,-4)$,
+the forward value is $-12$ and the backward result is $(-4,-4,3)$.
+
+For an affine layer $z=Wh+b$ with column-vector inputs, the local
+rules are $\bar W=\bar z h^T$, $\bar b=\bar z$, and
+$\bar h=W^T\bar z$. For the two-layer network, put
+$\delta_2=\nabla_s\ell$ and use the following updates:
+\begin{align*}
+ \nabla_{W_2}\ell&=\delta_2 h^T,& \nabla_{b_2}\ell&=\delta_2,\\
+ \delta_1&=(W_2^T\delta_2)\odot\phi'(z),\\
+ \nabla_{W_1}\ell&=\delta_1 x^T,& \nabla_{b_1}\ell&=\delta_1.
+\end{align*}
+Here $\odot$ is elementwise multiplication. When the batch loss is an
+average, average the sample gradients using the same normalization.
+A regularization term contributes a separate gradient to the parameters
+it uses.
+
+\section{Convolution, attention, and gradient stability}
+A convolutional layer applies a shared kernel to local patches.
+In deep-learning libraries the operation usually computes
+cross-correlation, sliding the kernel without reversal. Pooling
+aggregates local responses by a maximum or average and can reduce
+spatial resolution. Self-attention uses content-dependent weights.
+For rows representing tokens, form $Q=HW_Q$, $K=HW_K$, and $V=HW_V$.
+Then each row of $\operatorname{softmax}(QK^T/\sqrt{d_k})V$ is a
+weighted sum of values. A Transformer block combines attention with
+positionwise feed-forward layers, residual connections, and normalization.
+
+Long products of Jacobians can shrink or amplify gradients. Residual
+connections give direct gradient paths, while initialization and
+normalization can improve scale. Global norm clipping replaces $g$ by
+$g\min(1,\tau/\|g\|_2)$ for $g\ne0$, capping large gradients at $\tau$.
+
+\newpage
+\section{Worked example from the exercises}
+With the values below, use sigmoid in the hidden layer, a scalar linear
+output $y=s$, and the loss $\ell=\tfrac12(y-0.3)^2$.
+\[
+ x=\begin{bmatrix}0.5\\-1.5\end{bmatrix},\quad
+ W_1=\begin{bmatrix}0.4&-0.2\\-0.1&0.3\end{bmatrix},\quad
+ b_1=\begin{bmatrix}0.1\\-0.3\end{bmatrix},\quad
+ W_2=\begin{bmatrix}0.2&-0.5\end{bmatrix},\quad b_2=0.05.
+\]
+The hidden preactivation and activation are the column vectors
+\[z=(0.6,-0.8)^T,\qquad h\approx(0.64566,0.31003)^T.\]
+The scalar output is $y\approx0.02412$, so
+$\delta_2\approx-0.27588$ and
+$\delta_1\approx(-0.01262,0.02951)^T$. The parameter gradients are
+\[
+ \nabla_{W_2}\ell\approx\begin{bmatrix}-0.17812&-0.08553\end{bmatrix},
+ \qquad
+ \nabla_{W_1}\ell\approx
+ \begin{bmatrix}-0.00631&0.01894\\0.01475&-0.04426\end{bmatrix}.
+\]
+The two bias gradients are $\delta_2$ and $\delta_1$, respectively.
+To verify a weight gradient, compare automatic differentiation with
+the centered difference
+$(\ell(\theta+\varepsilon e_j)-\ell(\theta-\varepsilon e_j))/(2\varepsilon)$
+in double precision.
+
+\section{Verifying a PyTorch training step}
+In a batch loop, clear accumulated gradients, evaluate the model and
+loss, run reverse-mode differentiation, optionally clip, and update.
+\begin{verbatim}
+for x, target in loader:
+    optimizer.zero_grad()
+    prediction = model(x)
+    loss = loss_fn(prediction, target)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    optimizer.step()
+\end{verbatim}
+Leaf tensors marked \verb|requires_grad=True| accumulate results in
+\verb|.grad|. A custom sigmoid operation can cache its output $h$ in
+the forward pass and return $\bar h\odot h\odot(1-h)$ in the backward
+pass. Compare it against the built-in operation before using it in a
+larger graph.
+
+\end{document}

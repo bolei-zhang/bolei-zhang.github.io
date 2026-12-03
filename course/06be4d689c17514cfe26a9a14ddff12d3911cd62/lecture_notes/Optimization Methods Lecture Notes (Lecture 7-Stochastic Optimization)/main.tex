@@ -1,0 +1,107 @@
+\documentclass{article}
+\usepackage[english]{babel}
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\title{Optimization Methods --- Lecture 7: Stochastic Optimization}
+\author{Bolei Zhang}
+\begin{document}
+\maketitle
+
+\section{From empirical risk to mini-batch SGD}
+For the click-through-rate example, $y_i\in\{0,1\}$ records a click,
+$x_i$ is the feature vector, and $p_i=\sigma(\theta^T x_i)$ with
+$\sigma(u)=1/(1+e^{-u})$. The average binary cross-entropy is
+\[
+ f(\theta)=\frac1N\sum_i\ell_i(\theta),\qquad
+ \ell_i=-y_i\log p_i-(1-y_i)\log(1-p_i).
+\]
+Since $\nabla\ell_i=(p_i-y_i)x_i$, evaluating the full gradient
+requires processing all examples. With a mini-batch of independently
+and uniformly drawn indices $I_j$, the update is
+\[
+ g_k=\frac1K\sum_{j=1}^K\nabla\ell_{I_j}(\theta_k),\qquad
+ \theta_{k+1}=\theta_k-\alpha_k g_k.
+\]
+Conditioned on the iterate, $\mathbb E[g_k\mid\theta_k]=\nabla f(\theta_k)$
+and the covariance is $1/K$ times the single-example covariance. Larger
+batches trade less gradient noise for more work per update, with the
+wall-clock cost also depending on parallel hardware.
+
+\section{Expected convergence bounds}
+Write $x^\star$ for a minimizer and suppose
+$\mathbb E[g_k\mid x_k]=\nabla f(x_k)$ and
+$\mathbb E[\|g_k\|^2\mid x_k]\le L_g^2\|x_k-x^\star\|^2+B^2$.
+Here $B^2$ bounds the second moment at the optimum. Expanding the
+squared distance gives, with $a_k=\mathbb E\|x_k-x^\star\|^2$,
+\begin{align*}
+ a_{k+1}\le {}&(1+\alpha_k^2 L_g^2)a_k+\alpha_k^2 B^2\\
+ &-2\alpha_k\,\mathbb E[\nabla f(x_k)^T(x_k-x^\star)] .
+\end{align*}
+\begin{itemize}
+\item If $L_g=0$ and $f$ is convex, telescope the inequality and apply
+Jensen's inequality to $\bar x_T=\sum_{k<T}\alpha_kx_k/\sum_{k<T}\alpha_k$.
+Then
+\[
+ \mathbb E[f(\bar x_T)-f(x^\star)]
+ \le \frac{a_0+B^2\sum_{k<T}\alpha_k^2}{2\sum_{k<T}\alpha_k}.
+\]
+Choosing the same step of order $T^{-1/2}$ for a given run of $T$ steps
+gives the $O(T^{-1/2})$ bound.
+\item If $f$ is $m$-strongly convex on $\mathbb R^d$, the inner product
+in the recurrence is at least $m a_k$ after taking expectations.
+For a fixed step $0<\alpha<2m/L_g^2$, put
+$q=1-2m\alpha+L_g^2\alpha^2$. Then
+\[
+ a_k\le q^k a_0+\frac{\alpha B^2}{2m-\alpha L_g^2}.
+\]
+When $B=0$ the bound is geometric, and the particular step
+$\alpha=m/L_g^2$ gives $q=1-m^2/L_g^2$. The condition $B=0$ allows
+noise away from the minimizer if it vanishes at $x^\star$.
+\item For $B>0$, a decreasing step $\alpha_k=\gamma/(k+k_0)$ with
+$2m\gamma>1$ and sufficiently large $k_0$ gives $a_k=O(1/k)$.
+Indeed the recurrence has multiplier $1-2m\gamma/(k+k_0)+
+O((k+k_0)^{-2})$ and additive term $O((k+k_0)^{-2})$.
+Substituting $a_k\le C/(k+k_0)$ proves the rate by induction for a
+sufficiently large $C$.
+\end{itemize}
+
+\section{Momentum and adaptive steps}
+Momentum accumulates a velocity
+$v_{k+1}=\rho v_k-\alpha g_k$ and updates $x_{k+1}=x_k+v_{k+1}$.
+Nesterov momentum evaluates the gradient at the look-ahead point
+$x_k+\rho v_k$ in this convention. With $\odot$ denoting elementwise
+multiplication, AdaGrad accumulates $s_k=s_{k-1}+g_k\odot g_k$ and
+scales the gradient by $1/(\sqrt{s_k}+\epsilon)$ coordinatewise.
+RMSProp uses an exponential average
+$s_k=\rho s_{k-1}+(1-\rho)g_k\odot g_k$ to put more weight on recent
+gradients.
+
+Adam uses two averages, starting from $m_0=s_0=0$:
+\begin{align*}
+ m_t&=\beta_1m_{t-1}+(1-\beta_1)g_t,&
+ s_t&=\beta_2s_{t-1}+(1-\beta_2)g_t\odot g_t,\\
+ \widehat m_t&=m_t/(1-\beta_1^t),&
+ \widehat s_t&=s_t/(1-\beta_2^t).
+\end{align*}
+The update subtracts $\alpha\,\widehat m_t/(\sqrt{\widehat s_t}+\epsilon)$
+coordinatewise. Bias correction compensates for initializing the
+averages at zero. Compare optimizers at a matched data or wall-clock
+budget, since the number of iterations alone misses the cost of each step.
+
+\section{Worked example: a fixed-step error floor}
+For $f(x)=\tfrac12 x^2$, suppose $g_k=x_k+\xi_k$, where the
+independent noises have mean zero and variance $\sigma^2$.
+The iteration is $x_{k+1}=(1-\alpha)x_k-\alpha\xi_k$. Hence
+\[
+ a_{k+1}=(1-\alpha)^2a_k+\alpha^2\sigma^2,\qquad
+ \lim_{k\to\infty}a_k=\frac{\alpha\sigma^2}{2-\alpha}
+ \quad(0<\alpha<2).
+\]
+Thus reducing $\alpha$ lowers the limiting mean squared error but can slow
+the decay of the initial error. Averaging $K$ independently sampled
+gradients in this example replaces $\sigma^2$ by $\sigma^2/K$.
+This calculation explains why two runs with the same step size and
+different batch sizes can settle at different error levels.
+
+\end{document}

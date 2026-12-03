@@ -1,0 +1,504 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{array}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[thmmarks,amsmath]{ntheorem}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage{bbm}
+\usepackage{multirow}
+
+%\usepackage{dutchcal}
+%\usepackage{boondox-calo}
+\newcommand{\qedwhite}{\hfill \ensuremath{\Box}}
+
+\theorembodyfont{\upshape}
+\theoremseparator{:}
+\newtheorem{theorem}{Theorem}
+\newtheorem{problem}{Problem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+%\newtheorem{corollary}{Corollary}
+\newtheorem*{proof}{Proof}
+\newtheorem*{solution}{Solution}
+%\newtheorem{proof}{Proof}[section]
+
+%\newtheorem{proof}{\it Proof}
+\newtheorem{corollary}{Corollary}
+
+\newcommand\mycommfont[1]{\footnotesize\ttfamily\textcolor{black}{#1}}
+\SetCommentSty{mycommfont}
+
+\title{Convex Sets and Convex Functions}
+\author{Bolei Zhang}
+
+\begin{document}
+\maketitle
+
+
+\section{Convex Sets}
+
+\subsection*{Lecture 2 reference}
+A set $C$ is affine if $(1-t)x+ty\in C$ for every $x,y\in C$ and
+$t\in\mathbb R$. It is convex if the same property holds for $t\in[0,1]$.
+A convex cone contains every nonnegative linear combination of its elements.
+Every affine set is convex. The half-space $a^Tx\le b$ with $a\ne0$ is
+convex, and its boundary $a^Tx=b$ is affine. A polyhedron
+$\{x:Ax\le b,\ Cx=d\}$ is an intersection of finitely many such sets.
+
+For symmetric matrices $X$, positive semidefiniteness $X\succeq0$ is
+equivalent to having nonnegative eigenvalues, having all principal minors
+nonnegative, or admitting a factorization $X=B^TB$. Thus the PSD cone can
+also be written as the intersection of the half-spaces $v^TXv\ge0$ in the
+space of symmetric matrices, indexed by $v$.
+
+The Euclidean ball $\{x:\|x-x_c\|_2\le r\}$ is convex by the triangle
+inequality. For $P\succ0$, the ellipsoid
+$\{x:(x-x_c)^TP^{-1}(x-x_c)\le1\}$ is the image of the unit ball under
+$u\mapsto x_c+P^{1/2}u$. Arbitrary intersections of convex sets are convex,
+and affine images and affine inverse images preserve convexity. Use any of
+these properties to reduce a complicated set to simpler ones.
+
+\begin{problem}
+The solution set of linear equations is affine set.
+\end{problem}
+\begin{solution}
+Let $C=\{x|Ax=b\}$ be the solution set of linear equations, where $A\in \mathbb{R}^{m\times n}$ and $b\in \mathbb{R}^m$. Suppose $x_1, x_2 \in C, i.e., A x_1=b, A x_2=b$. Then for any $\theta$, we have
+
+\begin{equation}
+\begin{aligned}
+    A(\theta x_1 + (1-\theta) x_2) &= \theta A x_1 + (1-\theta)A x_2\\
+    &=\theta b + (1-\theta)b\\
+    &=b
+\end{aligned}
+\end{equation}
+which shows that the affine combination $\theta x_1 +(1-\theta)x_2$ is also in $C$. 
+\end{solution}
+
+\begin{problem}
+The set of symmetric semi-positive definite matrices is a convex cone.
+\end{problem}
+\begin{solution}
+Let $S_+^n = \{X\in S^n|X \succeq 0\}$ be the set of symmetric semi-positive definite matrices. For any two points $X_1, X_2 \in S_+^n$, let $X = \theta_1 X_1 + \theta_2 X_2$, where $\theta_1 \geq 0, \theta_2 \geq 0$. Then, for any non-zero vector $v$, there is
+
+\begin{equation}
+\begin{aligned}
+    v^TXv &= v^T(\theta_1X_1+ \theta_2X_2)v \\
+    & = \theta_1 v^TX_1v +\theta_2 v^TX_2 v \\&\geq 0
+\end{aligned}
+\end{equation}
+Therefore, $S_+^n$ is a convex cone.
+\end{solution}
+
+\begin{problem}
+The ball $B(x_c, r)$ is a convex set.
+\end{problem}
+\begin{proof}
+For any two points $x_1, x_2 \in B(x_c, r)$. Let $x = \theta x_1 + (1-\theta) x_2$, where $0\leq \theta \leq 1$. We have 
+
+\begin{equation}
+\begin{aligned}
+||x - x_c||_2 &= || \theta x_1 + (1-\theta) x_2 -x_c||_2\\
+& = ||\theta(x_1-x_c) + (1-\theta)(x_2-x_c)||_2\\
+& \leq \theta ||x_1-x_c||_2 + (1-\theta) ||x_2-x_c||_2
+&\leq r
+\end{aligned}
+\end{equation}
+\end{proof}
+
+\begin{theorem}
+The intersection of any number of convex sets is a convex set.
+\end{theorem}
+\begin{proof}
+Let $A = A_1 \cap A_2 \cap... \cap A_k$, where $A_i, i=1,..., k$ is convex set. For any two points $x_1, x_2 \in A$. Let $x = \theta x_1 + (1-\theta) x_2$, where $0\leq \theta \leq 1$. We have $x\in A_i, i=1, ..., k$. Therefore, there is $x\in A$. 
+\end{proof}
+
+
+\begin{problem}
+The affine operation of convex set is also convex set.
+\end{problem}
+\begin{solution}
+Recall that a function $f : \mathbb{R}_n \rightarrow \mathbb{R}_m$ is affine if it is a sum of a linear function and a constant, i.e., if it has the form $f(x) = Ax+b$, where $A \in \mathbb{R}_{m\times n}$ and $b \in \mathbb{R}_m$. Suppose $S \subseteq R_n$ is convex and $f : \mathbb{R}_n \rightarrow \mathbb{R}_m$ is an affine function. Then the image of $S$ under $f$ is
+$$f(S) = \{f(x) | x \in S\}.$$
+
+Consider any two points $f(x), f(y)$ in $f(S)$, with their origin points $x, y \in S$. With $0\leq \theta \leq 1$, there is $f(\theta x + (1-\theta)y) = A\theta x + A(1-\theta)y +b = \theta(Ax+b)+(1-\theta)(Ay+b)=\theta f(x)+(1-\theta)f(y)$. Therefore, the line segment of $f(x)f(y)$ is in $f(S)$, which proves the statement.
+\end{solution}
+
+\begin{problem}
+Show that a set is convex if and only if its intersection with any line is convex. 
+\end{problem}
+
+\begin{solution}
+The intersection of two convex sets is convex. Therefore, if $S$ is a convex set, the intersection of $S$ with a line is convex.
+Conversely, suppose the intersection of $S$ with any line is convex. Take any two distinct points $x_1$ and $x_2 \in S$. The intersection of $S$ with the line through $x_1$ and $x_2$ is convex. Therefore, convex combinations of $x_1$ and $x_2$ belong to the intersection, hence also to $S$.
+
+\end{solution}
+
+
+\begin{problem}
+Show that polyhedrons are convex sets 
+\end{problem}
+\begin{solution}
+A polyhedron is defined as the solution set of a finite number of linear equalities and inequalities:
+$$P = \{x | a^T_j x \leq b_j, j = 1,..., m, c^T_j x = d_j, j = 1,...,  p\}.$$
+
+For any two points $x, y \in P$, $j =1, ..., m$, $0 \leq \theta \leq 1$, there is:
+
+\begin{equation}
+    a_j^T (\theta x + (1-\theta)y) =\theta a_j^Tx +(1-\theta)a_j^T y \leq \theta b_j + (1-\theta)b_j = b_j,
+\end{equation}
+and for $j =1, ..., p$, there is:
+
+\begin{equation}
+    c_j^T (\theta x + (1-\theta)y) =\theta c_j^Tx +(1-\theta)c_j^T y = \theta d_j + (1-\theta)d_j = d_j
+\end{equation}
+
+Therefore, $\theta x + (1-\theta)y$ is also a point in $P$, showing that $P$ is a convex set.
+
+\end{solution}
+
+\begin{problem}
+Determine whether the following sets are convex sets, polyhedra, and give a proof\\
+(1) $\{x\in R^n |\alpha \leq a^Tx \leq \beta \}$\\
+(2) $\{x\in R^n | \alpha_1^T x\leq b_1, a_2^T \leq b_2\}$. 
+\end{problem}
+\begin{solution}
+(1) This is an intersection of two halfspaces, hence it is a convex set (and a polyhedron).
+
+(2) This is called a rectangle, which convex set and a polyhedron because it is a finite intersection of halfspaces.
+\end{solution}
+
+\begin{problem}
+Show that the affine transformation of a convex set is a convex set based on its definition.
+\end{problem}
+\begin{solution}
+Let $S$ be a convex set in $\mathbb{R}^n$, and $A: \mathbb{R}^n\rightarrow \mathbb{R}^m$ be an affine transformation: $A(x) = Bx+c$, for some matrix $B \in \mathbb{R}^{m\times n}$ and $c \in \mathbb{R}^m$.
+
+For any two points $u, v \in A(S)$, the points can be expressed as $u=Bx_1+c, v=Bx_2+c$.the line segment connecting $u, v$ can be expressed as $w=tu+(1-t)v = t(Bx_1+c)+(1-t)(Bx_2+c)=B(tx_1+(1-t)x_2)+c$. As $S$ is convex, $tx_1+(1-t)x_2 \in S$. Therefore, $w$ can be expressed as $A(tx_1+(1-t)x_2) \in S$. 
+    
+Thus, the affine transformation of a convex set is also a convex set.
+\end{solution}
+
+
+\begin{problem}
+Prove that if $S_1$ and $S_2$ are convex sets in $\mathbb{R}^m \times \mathbb{R}^n$, then their Minkowski sum is also a convex set. The Minkowski sum is defined as:
+$$S = \{ (x, y_1+y_2| x\in \mathbb{R}^m, y_1\in S_1, y_2 \in S_2)\}$$
+\end{problem}
+\begin{solution}
+Consider two points $(\bar{x},\bar{y}_1+\bar{y}_2 )$,$(\tilde{x},\tilde{y}_1+\tilde{y}_2 )$, where
+    $(\bar{x},\bar{y}_1 )\in S_1,(\bar{x},\bar{y}_2)\in S_2,(\tilde{x},\tilde{y}_1 )\in S_1,(\tilde{x},\tilde{y}_2 )\in S_2$
+
+For any $0\leq \theta \leq 1$, there is
+$$\theta (\bar{x},\bar{y}_1+\bar{y}_2 ),+(1-\theta)(\tilde{x},\tilde{y}_1+\tilde{y}_2 )
+    =(\theta \bar{x}+(1-\theta) \tilde{x},(\theta \bar{y}_1+(1-\theta) \tilde{y}_1 )+(\theta \bar{y}_2+(1- \theta)\tilde{y}_2))
+$$
+
+As $S_1,S_2$ are convex, $(\theta \bar{x}+(1-\theta ) \tilde{x},(\theta \bar{y}_1+(1-\theta) \tilde{y}_1 ))\in S_1, (\theta \bar{x}+(1-\theta) \tilde{x},(\theta \bar{y}_2+(1-\theta)\tilde{y}_2))\in S_2$. Therefore, their convex combination belongs to $S$, and $S$ is convex.
+    
+\end{solution}
+
+\section{Convex Functions}
+
+\begin{problem}
+Show that $f$ is convex if and only if every line restriction
+$g(t)=f(x+tv)$ is convex on its natural domain
+$\{t:x+tv\in\operatorname{dom} f\}$.
+\end{problem}
+\begin{solution}
+If $f$ is convex, the domain of $g$ is convex as an affine inverse
+image, and the convexity inequality for $g$ follows by applying that
+for $f$ to $x+t_1v$ and $x+t_2v$.
+
+Conversely, for arbitrary $x_1,x_2\in\operatorname{dom} f$, choose
+$x=x_1$ and $v=x_2-x_1$. The domain of this restriction includes
+$0$ and $1$ and, by convexity of that domain, all of $[0,1]$.
+Hence the segment from $x_1$ to $x_2$ is in $\operatorname{dom} f$ and
+\[
+ f((1-t)x_1+tx_2)=g(t)\le(1-t)g(0)+tg(1)
+ =(1-t)f(x_1)+tf(x_2).
+\]
+\end{solution}
+
+\begin{theorem}
+First order condition: For a differentiable function $f$, if dom $f$ is a convex set, then $f$ is a convex function $\iff$ $f(y)\geq f(x)+\nabla f(x)^T(y-x), \forall x, y \in \text{dom} f$.
+\end{theorem}
+\begin{proof}
+First consider the case $n = 1$: We show that a differentiable function $f : R \rightarrow R $ is convex if and only if
+\begin{equation}
+\label{eq.1}
+    f(y) \geq f(x)+f'(x)(y-x)
+\end{equation}
+for all $x$ and $y$ in $\text{dom} f$.
+
+Assume first that $f$ is convex and $x, y \in \text{dom} f$ . Since $\text{dom} f$ is convex, we conclude that for all $0 < t \leq 1, x+t(y-x) \in \text{dom} f$, and by convexity of $f$,
+\begin{equation}
+    f(x+t(y-x)) \leq (1-t)f(x) + tf(y).
+\end{equation}
+If we divide both sides by $t$, we obtain
+\begin{equation}
+    f(y) \geq f(x) +\frac{f(x+t(y-x))-f(x)}{t},
+\end{equation}
+and taking the limit as $t\rightarrow 0$ yields (\ref{eq.1}).
+
+To show sufficiency, assume the function satisfies (\ref{eq.1}) for all $x$ and $y$ in $\text{dom} f$ (which is an interval). Choose any $x\neq y$, and $0 \leq \theta \leq 1$, and let $z = \theta x+(1-\theta)y$. Applying (\ref{eq.1}) twice yields
+\begin{equation}
+    f(x) \geq f(z) + f'(z)(x-z), f(y) \geq f(z) + f'(z)(y-z).
+\end{equation}
+Multiplying the first inequality by $\theta$, the second by $1-\theta$, and adding them yields 
+\begin{equation}
+\theta f(x) + (1-\theta)f(y) \geq f(z),
+\end{equation}
+which proves that $f$ is convex.
+
+Now we can prove the general case, with $f : R^n \rightarrow R$. Let $x, y \in R^n$ and consider $f$ restricted to the line passing through them, i.e., the function defined by $g(t) = f(ty + (1-t)x)$, so $g'(t) = \nabla f(ty + (1-t)x)^T (y-x)$.
+
+First assume $f$ is convex, which implies $g$ is convex, so by the argument above we have $g(1)\geq g(0) + g'(0)$, which means
+\begin{equation}
+ f(y) \geq f(x) + \nabla f(x)^T (y-x).   
+\end{equation}
+
+Now assume that this inequality holds for any $x$ and $y$, so if $ty + (1-t)x \in \text{dom} f$, and $\tilde{t}y + (1-\tilde{t})x \in \text{dom} f$, we have
+\begin{equation}
+f(ty+(1-t)x) \geq f(\tilde{t}y+(1-\tilde{t})x)+\nabla f(\tilde{t}y+(1-\tilde{t})x)^T (y-x)(t-\tilde{t}),  
+\end{equation}
+i.e., $g(t) \geq g(\tilde{t}) + g'(\tilde{t})(t-\tilde{t})$. We have seen that this implies that $g$ is convex.
+
+\end{proof}
+\begin{definition}
+\textbf{Norm functions} Given a vector space $X$, a norm on $X$ is a real-valued function $p: X\rightarrow R$ with the following properties, where $|s|$ denotes the usual absolute value of a scalar $s$:
+
+\begin{itemize}
+\item Subadditivity/Triangle inequality: $p(x+y) \leq p(x)+ p(y)$ for all $x, y \in X$;
+\item Absolute homogeneity: $p(sx)=\left|s\right|p(x)$ for all $x\in X$ and all scalars $s$.
+\item Positive definiteness/Point-separating: for all $x\in X$, if $p(x)=0$, then $x=0$.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}
+Norm functions are convex.
+\end{theorem}
+\begin{proof}
+If $f:R^n \rightarrow R $  is  an norm, and $0 \leq \theta \leq 1 $,then
+$f(\theta x + (1 -\theta )y) \leq f(\theta x) + f((1 -\theta )y) = \theta f(x) + (1 - \theta )f(y)$.
+The inequality follows from the triangle inequality, and the equality follows from homogeneity of a norm.
+\end{proof}
+
+\begin{problem}
+The maximum function  $f(x)=\max \{x_1, x_2, ..., x_n\}$, $x\in \mathbb{R}^m$ is convex.
+\end{problem}
+\begin{solution}
+The function $f(x) = \max_i x_i$ satisfies, for $0 \leq \theta \leq 1$,
+\begin{equation}
+\begin{aligned}
+    f(\theta x + (1-\theta)y) &= \max_i (\theta x_i + (1-\theta)y_i) \\
+    &\leq \theta \max_i x_i +(1-\theta)\max_i y_i \\
+    &= \theta f(x) + (1-\theta)f(y)
+\end{aligned}
+\end{equation}
+
+
+\end{solution}
+
+
+\begin{problem}
+Determine whether $f(x)=x^{-2}, x\neq 0$ is convex function.
+\end{problem}
+\begin{solution}
+The domain of this function is not a convex set.
+\end{solution}
+
+\begin{problem}
+$L0$ norm: $||x||_0$ is the number of non-zero elements in $x$. Explain that whether $L0$ norm is a norm function, whether it is a convex function.
+\end{problem}
+\begin{solution}
+Let $x=(0, 1)$. There is $||x||_0 = 1$ and $||2x||_0 = 1$. However, $2||x||_0=2$, which violates the homogeneity. Therefore, $L_0$ norm is not a norm function.
+
+Let $x = (0, 1), y=(1, 0)$. Let $\theta = 0.5$,
+
+\begin{equation}
+    f(\theta x + (1-\theta)y) = ||(0.5, 0.5)||_0 = 2, \\
+\end{equation}
+
+\begin{equation}
+    \theta f( x) + (1-\theta)f(y) = 0.5+0.5 = 1,\\
+\end{equation}
+Therefore, $L_0$ norm is not convex.
+\end{solution}
+
+\begin{problem}
+Determine whether $f(x, y) = \frac{x^2}{y}$, $y>0$ is a convex function.
+\end{problem}
+\begin{solution}
+The Hessian matrix of $f(x, y)$ is  (for $y>0$)
+\begin{equation}
+    \nabla^2 f = \left[\begin{array}{cc}
+        \frac{2}{y} & -\frac{2x}{y^2} \\
+        -\frac{2x}{y^2} & \frac{2x^2}{y^3}
+    \end{array}\right]
+     = \frac{2}{y^3} \left[\begin{array}{c} y \\-x\end{array}\right]^T 
+    \left[\begin{array}{c} y \\-x\end{array}\right]
+        \succeq 0.
+\end{equation}
+
+\end{solution}
+
+\begin{problem}
+Determine whether the following functions are convex
+\begin{itemize}
+    \item $f(x) = e^x-1, x\in \mathbb{R}$
+    \item $f(x_1, x_2) = x_1x_2, x_1, x_2\in \mathbb{R}$
+\end{itemize}
+\end{problem}
+\begin{solution}
+(1) The function is convex as $\nabla^2 f = e^x >0$.
+
+(2) The function is not convex as $\nabla^2 f = \left[\begin{array}{cc}
+        0 & 1 \\
+        1 & 0
+    \end{array}\right]$ is not positive semi-definite.
+\end{solution}
+
+\begin{problem}
+The KL-divergence is convex $D_{KL}(u, v) = \sum_{i=1}^n (u_i \log\frac{u_i}{v_i}-u_i+v_i)$
+\end{problem}
+\begin{solution}
+First, we show that $g(x, t) = -t \log(x/t)$ is convex on $R^2_{++}$: Let $\text{dom}f = C$. The domain $\text{dom} g = R^2_{++}$ is a convex set. The function $g(\cdot)$ is convex because the function is defined as a scaled and shifted version of convex function $f(x)$. 
+
+Therefore, the relative entropy of two vectors $u, v \in R^n_{++},$ defined as
+$$\sum_{i=1}^n u_i \log(u_i/v_i)$$
+is convex in $(u,v)$, since it is a sum of relative entropies of $u_i, v_i$.
+
+The KL-divergence is convex as it is the relative entropy plus a linear function of $(u, v)$.
+\end{solution}
+
+\begin{problem}
+Convex-concave functions and saddle-points. We say the function $f : R^n \times R^m \rightarrow R$ is convex-concave if $f(x,z)$ is a concave function of $z$, for each fixed $x$, and a convex function of $x$, for each fixed $z$. We also require its domain to have the product form $\text{dom}f=A\times B$, where $A\subseteq R^n$ and $B\subseteq R^m$ are convex.
+
+(1) Give a second-order condition for a twice differentiable function $f : R^n \times R^m \rightarrow R$ to be convex-concave, in terms of its Hessian $\nabla^2 f(x,z)$.
+
+(2) Suppose that $f : R^n \times R^m \rightarrow R $ is convex-concave and differentiable, with $\nabla f(\tilde{x}, \tilde{z}) = 0$. Show that the saddle-point property holds: for all $x, z$, we have
+$$
+f(\tilde{x}, z) \leq f(\tilde{x}, \tilde{z}) \leq f(x, \tilde{z})
+$$.
+Show that this implies that f satisfies the \textit{strong max-min property}:
+$$\sup_z \inf_x f(x,z) = \inf_x \sup_z f(x,z)$$
+(and their common value is $f(\tilde{x}, \tilde{z})$.
+
+(3) Now suppose that $f : R^n \times R^m \rightarrow R$ is differentiable, but not necessarily convex-concave, and the saddle-point property holds at $\tilde{x}, \tilde{z}$:
+$$
+f(\tilde{x}, z) \leq f(\tilde{x}, \tilde{z}) \leq f(x, \tilde{z})
+$$
+for all $x, z$. Show that $\nabla f(\tilde{x}, \tilde{z})=0$
+\end{problem}
+\begin{solution}
+(1) The Hessian matrix of $f$ is 
+$$
+    \nabla^2 f = \left[\begin{array}{cc}
+        A_{11} & A_{12} \\
+        A_{21} & A_{22}
+    \end{array}\right]
+$$
+where $A_{11}\in R^{n\times n}$, $A_{12}\in R^{n\times m}$, $A_{21}\in R^{m\times n}$, $A_{22}\in R^{m\times m}$. And there is $\nabla^2 f = A_{11}$, $\nabla_z^2 f = A_{22}$. As $f$ is convex when $z$ is fixed, then $A_{11}$ is positive semi-definite; As $f$ is concave when $x$ is fixed, then $A_{22}$ is negative semi-definite.
+
+(2) For the first inequality, as $f(x, z)$ is convex of $x$, there is
+
+$$
+f(x, \tilde{z})\geq f(\tilde{x}, \tilde{z}) + \nabla_x f(\tilde{x}, \tilde{z})(x-\tilde{x}) = f(\tilde{x}, \tilde{z}) 
+$$
+The same is true for the left part of the inequality.
+
+Next we prove $\sup_z \inf_x f(x, z)= f(\tilde{x}, \tilde{z})$. First
+
+$$
+\inf_x f(x, z) \leq f(\tilde{x}, z) \leq f(\tilde{x}, \tilde{z}),
+$$
+As
+$$
+\sup_z \inf_x f(x, z) \leq f(\tilde{x}, \tilde{z}),
+$$
+and
+$$
+\sup_z \inf_x f(x, z) \geq \inf_x f(x, \tilde{z}) \geq f(\tilde{x}, \tilde{z}),
+$$
+Therefore, there is $\sup_z \inf_x f(x, z) =f(\tilde{x}, \tilde{z})$. The same is true for $\inf_x \sup_z f(x, z) = f(\tilde{x}, \tilde{z})$, which proves the equality.
+
+
+(3) We need to prove $\nabla_x f(\tilde{x}, \tilde{z})=0$ and $\nabla_z f(\tilde{x}, \tilde{z}) = 0$. We prove by contradiction. Assume $\nabla_x f(\tilde{x}, \tilde{z}) \neq 0$, let $v = (\nabla_x f(\tilde{x}, \tilde{z})^T, 0)^T$. Get the first order of $f(\tilde{x}+tv, \tilde{z})$ at $(\tilde{x}, \tilde{z})$ ($t\neq 0$),
+
+$$
+f(\tilde{x}+tv, \tilde{z}) = f(\tilde{x}, \tilde{z})+t ||\nabla_x f(\tilde{x}, \tilde{z})||^2 + O(t^2).
+$$
+Take $t<0$ with small enough absolute value, there is $f(\tilde{x}+tv, \tilde{z}) < f(\tilde{x}, \tilde{z})$, which contradicts with the assumption. Therefore, there is $\nabla_x f(\tilde{x}, \tilde{z})=0$ and $\nabla_z f(\tilde{x}, \tilde{z}) = 0$.
+\end{solution}
+
+
+\begin{problem}
+Compute the conjugate of the following functions:
+
+(1) $f(x)=ax+b$, $\text{dom}f=\mathbb{R}$;
+
+(2) $f(x) = - \log x$, $\text{dom} f =\mathbb{R}_{++}$.
+\end{problem}
+\begin{solution}
+(1) The is $yx-ax-b$. This function is bouned if and only if $y=a$, in which case it is constant. Therefore, the domain of the conjugate function $f^*$ is the singleton $\{a\}$, and $f^*(a)=-b$.
+
+(2) The function is $xy+\log x$. This function is unbounded above if $y\geq 0$ and reaches its maximum at $x=-1/y$ otherwise. Therefore, $\text{dom} f^* = \{y|y<0\}=-\mathbb{R}_{++}$ and $f^*(y)=-\log(-y)-1$ for $y<0$.
+
+\end{solution}
+
+\begin{problem}
+Show that $f(Ax +b )$ is convex if $f(x)$ is a convex function.
+\end{problem}
+\begin{solution}
+The domain of $f(Ax+b)$ is the same with $f(x)$, which is a convex set. For any two points $x, y \in \text{dom}f$, $0 \leq \theta \leq 1$, there is,
+\begin{equation}
+    f(A(\theta x + (1-\theta)y) + b ) = f(\theta (Ax+b) + (1-\theta)(Ay+b)) \leq \theta f(Ax+b) + (1-\theta)f(Ay+b).
+\end{equation}
+Therefore, $f(Ax +b )$ is convex.
+
+\end{solution}
+
+
+
+
+\begin{problem}
+    Conjugate of convex plus affine function: Define $g(x) = f(x) + c^T x + d$, where $f$ is convex. Express $g^*$ in terms of $f^*$ (and $c$, $d$).
+\end{problem}
+\begin{solution}
+\begin{equation} 
+\begin{aligned}
+    g^*(y) &= \sup (y^T x -f(x) -c^Tx -d)\\
+            &= \sup((y-c)^Tx -f(x)) -d \\
+            &= f^*(y-c) -d
+\end{aligned}
+\end{equation} 
+\end{solution}
+
+
+
+
+
+\end{document}

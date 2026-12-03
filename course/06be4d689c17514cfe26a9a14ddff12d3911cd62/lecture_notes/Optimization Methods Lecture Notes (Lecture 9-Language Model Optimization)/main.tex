@@ -1,0 +1,141 @@
+\documentclass{article}
+\usepackage[english]{babel}
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\title{Optimization Methods --- Lecture 9: Language Model Optimization}
+\author{Bolei Zhang}
+\begin{document}
+\maketitle
+
+\section{Autoregressive modeling and pretraining}
+A tokenizer maps text to discrete IDs. An embedding table converts
+each ID into a vector. A decoder-only Transformer adds positional
+information and applies layers of causal self-attention and positionwise
+feed-forward transformations. For a row of query scores at position
+$i$, set the score for every key position $j>i$ to $-\infty$ before
+softmax. This prevents the pretraining prediction from using future
+tokens. Multi-head attention performs the operation in several learned
+subspaces. Residual connections and normalization help keep gradients
+and activations at manageable scales.
+
+A linear output layer maps the final states to vocabulary logits.
+Softmax produces conditional probabilities, which factor a sequence
+likelihood as $p_\theta(x)=\prod_t p_\theta(x_t\mid x_{<t})$.
+Pretraining minimizes negative log likelihood. For a batch of sequences
+$x^{(i)}$ with lengths $T_i$, token averaging gives
+\[
+ \mathcal L_{\mathrm{pre}}
+ =-\frac{\sum_i\sum_{t=1}^{T_i}\log p_\theta(x^{(i)}_t\mid x^{(i)}_{<t})}
+         {\sum_i T_i}.
+\]
+Perplexity is $\exp(\mathcal L_{\mathrm{pre}})$ for loss in natural-log
+units. Compare perplexities with the same tokenizer and evaluation
+distribution.
+
+Mini-batch gradients feed an optimizer such as AdamW. If $d_k$ is the
+bias-corrected Adam direction using data-loss gradients, the AdamW
+step for parameters subject to decay is
+\[
+ \theta_{k+1}=(1-\eta_k\lambda)\theta_k-\eta_k d_k.
+\]
+The decay acts directly on the weights. Adding an $\ell_2$ term to
+the loss instead changes the gradient fed into the two moment
+estimates. Learning-rate warmup, decay schedules, and clipping are
+additional controls on training stability. Training memory includes
+activations, gradients, and optimizer states in addition to weights.
+
+\section{Compute allocation and scaling laws}
+Let $N$ denote parameter count, $D$ the number of training tokens,
+and $C$ training FLOPs. For a dense Transformer, the approximation
+$C\approx 6ND$ counts roughly $2ND$ FLOPs for the forward pass and
+$4ND$ for the backward pass through parameterized matrix multiplies.
+Sequence length, the attention implementation, and activation
+recomputation can affect the approximation.
+
+A fitted loss model is $L(N,D)=E+AN^{-\alpha}+BD^{-\beta}$ with
+$A,B,\alpha,\beta>0$. At a fixed budget $C=kND$, substitute
+$D=C/(kN)$. Differentiating with respect to $\log N$ at the optimum
+gives
+\[
+ \alpha AN^{-\alpha}=\beta BD^{-\beta}.
+\]
+Combining that balance with $ND=C/k$ yields
+$N^\star\propto C^{\beta/(\alpha+\beta)}$ and
+$D^\star\propto C^{\alpha/(\alpha+\beta)}$.
+In the Chinchilla examples in the slides, the loss envelope compares
+the best points across training runs at each available budget. The
+fixed-compute study varies model size within each budget and looks
+for the loss minimum. The results depend on the fitted regime, data,
+and architecture. A training-compute optimum can move when the
+objective also accounts for inference cost.
+
+\section{Supervised fine-tuning}
+Supervised fine-tuning (SFT) initializes from a pretrained model
+and uses prompt--response demonstrations $(x,y)$. With response
+loss mask $m_t\in\{0,1\}$, the sequence-weighted objective is
+\[
+ -\mathbb E_{(x,y)}\left[\sum_{t=1}^{|y|}
+ m_t\log \pi_\theta(y_t\mid x,y_{<t})\right].
+\]
+Prompt tokens provide context. Response-only masking selects which
+targets contribute directly to the loss. SFT can update all weights
+or use low-rank trainable increments while keeping the base weights
+fixed. As behavior cloning, it learns next actions on expert prefixes.
+During generation the policy conditions on its own prefixes, so early
+errors can change the distribution of later contexts.
+
+\section{Reward optimization and GRPO}
+RLHF can score complete responses with a reward model learned from
+human preference comparisons. Reinforcement learning with verifiable
+rewards (RLVR) scores responses with a verifier. For example, a math
+verifier can output one when the final expression is equivalent to
+the reference answer and zero otherwise.
+
+Treat the prompt and generated prefix as state $s_t=(x,y_{<t})$,
+the next token as action $y_t$, and the full response as a trajectory.
+For a terminal reward $r(x,y)$ and fixed reference policy, a common
+objective is
+\begin{align*}
+ J(\theta)=\mathbb E_x\big[&
+ \mathbb E_{y\sim\pi_\theta(\cdot\mid x)}r(x,y)\\
+ &-\beta D_{\mathrm{KL}}\big(
+  \pi_\theta(\cdot\mid x)\,\|\,\pi_{\mathrm{ref}}(\cdot\mid x)\big)\big].
+\end{align*}
+The reward term uses the score-function identity. For fixed $x$ it
+has gradient $\mathbb E_y[r(x,y)\nabla_\theta\log\pi_\theta(y\mid x)]$,
+and the sequence log-probability is a sum of token log-probabilities.
+
+Group Relative Policy Optimization (GRPO) samples $G$ responses for
+the same prompt from a snapshot $\pi_{\mathrm{old}}$, then computes
+$A_i=(r_i-\bar r)/(\operatorname{std}(r)+\delta)$, with $\delta>0$.
+For token $t$ of response $i$, let
+$\rho_{it}=\pi_\theta(y_{it}\mid s_{it})/
+\pi_{\mathrm{old}}(y_{it}\mid s_{it})$. A PPO-style policy term is
+\[
+ \min\left(\rho_{it}A_i,\,
+   \operatorname{clip}(\rho_{it},1-\epsilon,1+\epsilon)A_i\right).
+\]
+Average these terms over sampled tokens or responses according to
+the chosen weighting and include the reference KL penalty. The old
+policy provides the sampling ratio. The reference policy anchors the
+optimization across rounds. The verifier is evaluated on generated
+answers, and gradients flow through policy probabilities.
+
+If rewards within a group are all equal, the centered advantage is zero
+for each response. For rewards $(1,0,1,0)$ and population standard
+deviation, the normalized advantages are approximately
+$(1,-1,1,-1)$ for small $\delta$. Sparse terminal rewards, limited
+exploration, verifier errors, and the cost of sampling multiple
+completions all affect the quality and cost of the update.
+
+\section*{Readings listed in the slides}
+\begin{itemize}
+\item Vaswani et al., \emph{Attention Is All You Need}, 2017.
+\item Hoffmann et al., \emph{Training Compute-Optimal Large Language Models}, 2022.
+\item Schulman et al., \emph{Proximal Policy Optimization Algorithms}, 2017.
+\item Shao et al., \emph{DeepSeekMath}, 2024.
+\item Stanford CS336, Lectures 3, 9, 11, 15, and 16.
+\end{itemize}
+
+\end{document}

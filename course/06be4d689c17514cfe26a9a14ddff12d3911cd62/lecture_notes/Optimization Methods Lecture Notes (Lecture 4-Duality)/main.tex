@@ -1,0 +1,382 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{array}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[thmmarks,amsmath]{ntheorem}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage{bbm}
+\usepackage{multirow}
+
+%\usepackage{dutchcal}
+%\usepackage{boondox-calo}
+\newcommand{\qedwhite}{\hfill \ensuremath{\Box}}
+
+\theorembodyfont{\upshape}
+\theoremseparator{:}
+\newtheorem{theorem}{Theorem}
+\newtheorem{problem}{Problem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+%\newtheorem{corollary}{Corollary}
+\newtheorem*{proof}{Proof}
+\newtheorem*{solution}{Solution}
+%\newtheorem{proof}{Proof}[section]
+
+%\newtheorem{proof}{\it Proof}
+\newtheorem{corollary}{Corollary}
+
+\newcommand\mycommfont[1]{\footnotesize\ttfamily\textcolor{black}{#1}}
+\SetCommentSty{mycommfont}
+
+\title{Optimization Methods - Duality}
+\author{Bolei Zhang}
+
+\begin{document}
+\maketitle
+
+
+
+\section{Dual bounds, Slater's condition, and KKT}
+For the primal domain $D$, inequality constraints $f_i(x)\le0$ and
+equalities $h_j(x)=0$, define
+\[
+ L(x,\lambda,\nu)=f_0(x)+\sum_i\lambda_i f_i(x)+\sum_j\nu_j h_j(x),
+ \qquad g(\lambda,\nu)=\inf_{x\in D}L(x,\lambda,\nu).
+\]
+The dual function is concave as the infimum of affine functions of the
+multipliers. At any feasible $x$ and any $\lambda\ge0$,
+$g(\lambda,\nu)\le L(x,\lambda,\nu)\le f_0(x)$. Maximizing $g$ over
+$\lambda\ge0$ and unrestricted $\nu$ gives the dual problem and the bound
+$d^\star\le p^\star$. A feasible primal--dual pair with
+$f_0(x)-g(\lambda,\nu)\le\epsilon$ certifies $\epsilon$-optimality of $x$.
+
+For a convex primal with finite value, Slater's condition gives strong
+duality and dual attainment. It requires a point in the relative interior
+of $D$ satisfying the equalities and all inequalities strictly. In the
+refined version, affine inequalities need only hold non-strictly.
+Relative interior is taken in the affine hull of the set.
+
+For differentiable data on an open domain, the KKT conditions are primal feasibility,
+$\lambda^\star\ge0$, complementary slackness
+$\lambda_i^\star f_i(x^\star)=0$, and stationarity
+$\nabla_x L(x^\star,\lambda^\star,\nu^\star)=0$. KKT is sufficient for
+convex problems and necessary at a convex optimum under Slater's
+condition. For general differentiable nonconvex problems, necessity
+requires a suitable constraint qualification, and a KKT point can fail
+to minimize the objective.
+
+\subsection*{Conjugates and the SVM dual}
+The conjugate $f^*(y)=\sup_x(y^Tx-f(x))$ is convex. For convex $f$ with
+affine equality constraint $Ax=b$, the dual function is
+$-f^*(-A^T\nu)-b^T\nu$. For hard-margin SVM on separable data, minimize
+$\tfrac12\|w\|_2^2$ with $y_i(w^Tx_i+b)\ge1$ and $y_i\in\{-1,1\}$.
+Stationarity gives $w=\sum_i\alpha_i y_i x_i$ and $\sum_i\alpha_i y_i=0$.
+Substitution gives the dual objective
+\[
+ \max_{\alpha\ge0,\ y^T\alpha=0}
+ \left(\sum_i\alpha_i-\tfrac12
+ \sum_{i,j}\alpha_i\alpha_j y_i y_j x_i^Tx_j\right).
+\]
+By complementary slackness, every example with $\alpha_i>0$ lies on the
+margin. It can be used to recover $b$ from $y_i(w^Tx_i+b)=1$.
+
+\section{Solutions}
+\begin{problem}
+Get the Lagrange function and dual function of the following problem:
+\begin{equation}
+\begin{aligned}
+    \min~& x^Tx \\
+    \text{s.t.}~&Ax=b
+\end{aligned}
+\end{equation}
+\end{problem}
+\begin{solution}
+This problem has no inequality constraints and $p$ (linear) equality constraints. The Lagrangian is $L(x, \nu) = x^T x + \nu^T (Ax -b)$, with domain $\mathbb{R}^n \times \mathbb{R}^p$. The dual function is given by $g(\nu) = \inf_x L(x, \nu)$. Since $L(x, \nu)$ is a convex quadratic function of $x$, we can find the minimizing $x$ from the optimality condition
+$$\nabla_x L(x, \nu) = 2x + A^T \nu = 0,$$
+which yields $x = -(1/2)A^T \nu$. Therefore, the dual function is
+$$g(\nu) = L(-(1/2)A^T \nu, \nu) = -(1/4)\nu^T AA^T \nu -b^T \nu,$$
+which is a concave quadratic function, with domain $\mathbb{R}^p$. The lower bound property states that for any $\nu \in \mathbb{R}^p$, we have
+$$-(1/4)\nu^T AA^T \nu - b^T\nu \leq \inf\{x^T x | Ax = b\}$$.
+\end{solution}
+
+\begin{problem}
+Get the Lagrange function and dual function of the following problem:
+\begin{equation}
+\begin{aligned}
+    \min~& c^Tx \\
+    \text{s.t.}~&Ax=b, x\geq 0.
+\end{aligned}
+\end{equation}
+\end{problem}
+\begin{solution}
+To form the Lagrangian we introduce multipliers $\lambda_i$ for the $n$ inequality constraints and multiplier $\nu_i$ for the equality constraints, and obtain
+
+$$
+L(x,\lambda,\nu)=c^Tx- \sum_{i=1}^n \lambda_i x_i + \nu^T(Ax-b)=-b^T\nu+(c+A^T\nu-\lambda)^Tx
+$$
+The dual function is 
+$$
+g(\lambda, \nu) = \inf_{x\in\mathbb{R}^n}L(x,\lambda,\nu)=-b^T\nu+\inf_{x\in\mathbb{R}^n}(c+A^T\nu-\lambda)^Tx $$
+which is easily determined analytically, since a linear function is bounded below only when it is identically zero. Thus, $g(\lambda, \nu) = -\infty$ except when $c + A^T\nu -\lambda = 0$, in which case it is $-b^T\nu$:
+\begin{equation}
+g(\lambda, \nu)= \left \{
+\begin{array}{ll}
+-b^T \nu~~& A^T\nu-\lambda +c = 0,\\
+-\infty &otherwise.
+\end{array}
+\right.
+\end{equation}
+
+Note that the dual function g is finite only on a proper affine subset of $\mathbb{R}^m \times \mathbb{R}^p$. We will see that this is a common occurrence.
+The lower bound property (5.2) is nontrivial only when $\lambda$ and $\nu$ satisfy $\lambda \geq 0$ and $A^T\nu-\lambda+c=0$. When this occurs, $-b^T\nu $ is a lower bound on the optimal value of the LP.
+\end{solution}
+
+
+\begin{problem}
+Get the optimal value of the following problem via KKT conditions:
+\begin{equation}
+\begin{aligned}
+    \min~& (1/2)x^TPx + q^Tx + r \\
+    \text{s.t.}~& Ax=b, P\in S_+^n
+\end{aligned}
+\end{equation}
+\end{problem}
+
+\begin{solution}
+The KKT conditions for this problem are 
+$$Ax^* =b, Px^* +q+A^T\nu^* =0,$$
+
+which we can write as
+$$
+\left[\begin{array}{cc}
+        P &A^T \\
+        A & 0
+    \end{array}\right] \left[\begin{array}{cc}
+        x^* \\
+        \nu^*
+    \end{array}\right] = \left[\begin{array}{cc}
+        -q \\
+        b
+    \end{array}\right]
+$$
+Any solution of this system yields an optimal feasible $x^*$ and multiplier $\nu^*$. The optimal value is $\tfrac12(x^*)^TPx^*+q^Tx^*+r$. If the system is singular it may have multiple solutions, and if it is inconsistent there is no minimizer.
+
+\end{solution}
+
+\begin{problem}
+Get the optimal value of the max entropy problem via KKT conditions:
+\begin{equation}
+\begin{aligned}
+    \min~& \sum_{i=1}^n x_i \log x_i \\
+    \text{s.t.}~& Ax\le b,\quad \mathbf{1}^Tx=1,\quad x\ge0
+\end{aligned}
+\end{equation}
+\end{problem}
+
+\begin{solution}
+Use the domain $x\ge0$ with $0\log0=0$. With $a_i$ denoting column $i$
+of $A$, the Lagrangian separates into terms
+$x_i\log x_i+(a_i^T\lambda+\nu)x_i$ and the constant
+$-b^T\lambda-\nu$. Minimizing each term gives the unique positive
+$x_i=e^{-1-a_i^T\lambda-\nu}$ and the dual function
+\[
+ g(\lambda,\nu)
+ =-\sum_{i=1}^n e^{-1-a_i^T\lambda-\nu}-b^T\lambda-\nu .
+\]
+Maximize $g$ over $\lambda\ge0$ and unrestricted $\nu$. If there is
+a feasible $x>0$, the refined Slater condition applies because the
+inequalities $Ax\le b$ are affine. At a dual maximizer,
+$e^{-1-a_i^T\lambda-\nu}$ recovers the optimal probabilities.
+Their sum equals one, and $\lambda_i(Ax-b)_i=0$ verifies
+complementary slackness. Substituting the probabilities in the primal
+objective gives the optimal value.
+\end{solution}
+
+\begin{problem}
+Get the optimal value of the water filling problem via KKT conditions:
+\begin{equation}
+\begin{aligned}
+    \min~& -\sum_{i=1}^n \log (\alpha_i +x_i) \\
+    \text{s.t.}~& x\geq 0, \mathbf{1}^Tx = 1
+\end{aligned}
+\end{equation}
+\end{problem}
+
+\begin{solution}
+This problem arises in information theory, in allocating power to a set of n communication channels. The variable $x_i$ represents the transmitter power allocated to the $i$th channel, and $\log(\alpha_i + x_i)$ gives the capacity or communication rate of the channel, so the problem is to allocate a total power of one to the channels, in order to maximize the total communication rate.
+
+Introducing Lagrange multipliers $\lambda^* \in \mathbb{R}^n$ for the inequality constraints $x^* \geq 0$, and a multiplier $\nu^* \in \mathbb{R}$ for the equality constraint $\mathbf{1}^T x = 1$, we obtain the KKT conditions
+$$
+x^* \geq0, \mathbf{1}^Tx^* =1, \lambda^* \geq0, \lambda_i^* x_i^*=0, i=1,...,n,\\ -1/(\alpha_i +x^*_i)-\lambda^*_i +\nu^* =0, i=1,...,n.
+$$
+
+We can directly solve these equations to find $x^*, \lambda^*$, and $\nu^*$. We start by noting that $\lambda^*$ acts as a slack variable in the last equation, so it can be eliminated, leaving 
+$$
+x^* \geq0, \mathbf{1}^Tx^* =1, x^*_i (\nu^*-1/(\alpha_i +x^*_i))=0, i=1,...,n, \nu^*\geq 1/(\alpha_i+x^*_i), i=1,...,n.
+$$
+
+If $\nu^* < 1/\alpha_i$, this last condition can only hold if $x^*_i > 0$, which by the third condition implies that $\nu^* = 1/(\alpha_i + x^*_i )$. Solving for $x^*_i$ , we conclude that $x_i^* = 1/\nu^* -\alpha_i$ if $\nu^* < 1/\alpha_i$. If $\nu^* \geq 1/\alpha_i$, then $x^*_i > 0$ is impossible, because it would imply $\nu^* \geq 1/\alpha_i > 1/(\alpha_i + x^*_i )$, which violates the complementary slackness condition. Therefore, $x^*_i = 0$ if $\nu^* \geq 1/\alpha_i$. Thus we have
+\begin{equation}
+x_i^*= \left \{
+\begin{array}{ll}
+1/\nu^*-\alpha_i~~& \nu^*<1/\alpha_i,\\
+0 &otherwise.
+\end{array}
+\right.
+\end{equation}
+or, put more simply, $x^*_i = \max \{0, 1/\nu^* - \alpha_i \}$. Substituting this expression for $x^*_i$ into the condition $\mathbf{1}^T x^* = 1$ we obtain
+
+$$
+\sum_{i=1}^n \max\{0,1/\nu^* -\alpha_i\}=1.
+$$
+The lefthand side is a piecewise-linear increasing function of $1/\nu^*$, with breakpoints at $\alpha_i$, so the equation has a unique solution which is readily determined.
+
+This solution method is called water-filling for the following reason. We think of $\alpha_i$ as the ground level above patch $i$, and then flood the region with water to a depth $1/\nu$. The total amount of water used is then
+$\sum_{i=1}^n \max\{0, 1/\nu^* -\alpha-i\}$. We then increase the flood level until we have used a total amount of water equal to one. The depth of water above patch $i$ is then the optimal value $x^*_i$ .
+\end{solution}
+
+
+\begin{problem}
+Get the optimal value of the following problem via KKT conditions:
+\begin{equation}
+\begin{aligned}
+    \min_{x\in \mathbb{R}, y>0}~& e^{-x} \\
+    \text{s.t.}~& \frac{x^2}{y} \leq 0
+\end{aligned}
+\end{equation}
+\end{problem}
+
+\begin{solution}
+According to the constraints, it is easy to convert the origin problem as 
+\begin{equation}
+\begin{aligned}
+    \min_{x\in \mathbb{R}}~& e^{-x} \\
+    \text{s.t.}~& x=0
+\end{aligned}
+\end{equation}
+The Lagrange function is then 
+$$
+L(x, \nu) = e^{-x} + \nu x
+$$
+And the dual function is 
+
+$$
+g(\nu) = \inf_x (e^{-x} + \nu x) = \left \{
+\begin{array}{ll}
+ \nu-\nu \ln \nu~~& \nu > 0,\\
+ 0, &\nu=0,\\
+-\infty & otherwise.
+\end{array}
+\right.
+$$
+Therefore, the dual problem is 
+$$
+\max_{\nu} \left \{
+\begin{array}{ll}
+ \nu-\nu \ln \nu~~& \nu > 0,\\
+ 0, &\nu=0,\\
+\end{array}
+\right.
+$$
+The optimal solution is achieved when $\nu=1$. The duality gap is $0$.
+
+\end{solution}
+
+\begin{problem}
+Get the dual problem of 
+\begin{equation}
+\begin{aligned}
+    \min~~&x^TWx\\
+    \text{s.t.} ~~& x_i^2 = 1, i=1,..., n
+\end{aligned}
+\end{equation}
+\end{problem}
+\begin{solution}
+The Lagrange function is 
+$$
+L(x, \nu) = x^TWx +\sum_{i=1}^n \nu_i(x_i^2-1) = x^T(W+\text{diag}(\nu))x-\text{1}^T \nu
+$$
+The dual function is 
+\begin{equation}
+\begin{aligned}
+    g(\nu) &= \inf_x x^T(W+\text{diag}(\nu))x-\text{1}^T \nu\\
+            &=\left \{
+\begin{array}{ll}
+-\text{1}^T \nu~~& W+\text{diag}(\nu)\succeq 0,\\
+-\infty &otherwise.
+\end{array}
+\right.
+\end{aligned}
+\end{equation}
+where we use the fact that the infimum of a quadratic form is either zero (if the form is positive semidefinite) or $-\inf$ (if the form is not positive semidefinite).
+
+This dual function provides lower bounds on the optimal value. For example, we can take the specific value of the dual variable $\nu=-\lambda_{\min}(W)\text{1}$, which is dual feasible, since $W+\text{diag}(\nu) = W-\lambda_{\min}(W)I \succeq 0$. This yields the bound on the optimal value $p^*$: $p^*\geq -\text{1}^T\nu=n\lambda_{\min}(W)$.
+\end{solution}
+
+\begin{problem}
+Get the conjugate function of 
+\begin{equation}
+\begin{aligned}
+    \min~~&f(x)\\
+    \text{s.t.} ~~& x=0
+\end{aligned}
+\end{equation}
+\end{problem}
+\begin{solution}
+This problem has Lagrangian $L(x, \nu) = f(x) + \nu^T x$, and dual function
+$$
+g(\nu) = \inf_x(f(x) + \nu^T x)=-\sup_x((-\nu)^T x-f (x)) = -f^*(-\nu).
+$$.
+\end{solution}
+
+\begin{problem}
+Get the dual problem of 
+\begin{equation}
+\begin{aligned}
+    \min~~&f_0(x)\\
+    \text{s.t.} ~~& Ax\leq b, Cx=d
+\end{aligned}
+\end{equation}
+\end{problem}
+
+\begin{solution}
+Using the conjugate of $f_0$ we can write the dual function for the problem as
+\begin{equation}
+\begin{aligned}
+    g(\lambda, \nu) &= \inf_x(f_0(x)+\lambda^T(Ax-b)+\nu^T(Cx-d))\\
+    & = -b^T\lambda - d^T\nu + \inf_x(f_0(x)+(A^T\lambda +C^T\nu)^T x)\\
+    & = -b^T\lambda -d^T\nu -f_0^*(-A^T\lambda -C^T \nu).
+\end{aligned}
+\end{equation}
+The domain of $g$ followsin from the domain of $f_0^*$:
+$$
+    \text{dom}g = \{(\lambda, \nu)| -A^T\lambda -C^T\nu \in \text{dom} f_0^*\}.
+$$
+\end{solution}
+
+\end{document}

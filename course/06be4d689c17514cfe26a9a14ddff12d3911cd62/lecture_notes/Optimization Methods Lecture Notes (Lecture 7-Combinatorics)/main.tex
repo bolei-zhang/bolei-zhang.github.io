@@ -1,0 +1,131 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{array}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[thmmarks,amsmath]{ntheorem}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage{bbm}
+\usepackage{multirow}
+
+%\usepackage{dutchcal}
+%\usepackage{boondox-calo}
+\newcommand{\qedwhite}{\hfill \ensuremath{\Box}}
+
+\theorembodyfont{\upshape}
+\theoremseparator{:}
+\newtheorem{theorem}{Theorem}
+\newtheorem{problem}{Problem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+%\newtheorem{corollary}{Corollary}
+\newtheorem*{proof}{Proof}
+\newtheorem*{solution}{Solution}
+%\newtheorem{proof}{Proof}[section]
+
+%\newtheorem{proof}{\it Proof}
+\newtheorem{corollary}{Corollary}
+
+\newcommand\mycommfont[1]{\footnotesize\ttfamily\textcolor{black}{#1}}
+\SetCommentSty{mycommfont}
+
+\title{Optimization Methods - Combinatorial Optimization}
+\author{Bolei Zhang}
+
+\begin{document}
+\maketitle
+
+This handout accompanies the combinatorial optimization topic in the review
+slides (Lecture 10). The stochastic optimization handout accompanies the
+current Lecture 7.
+
+
+
+\section{Combinatorial Optimization}
+
+
+\begin{lemma}
+Show that LP-relaxation method has 2-approximation ratio in weighted vertex cover.
+\end{lemma}
+\begin{proof}
+Relax the binary variables in weighted vertex cover to $0\le x_i\le1$.
+The constraints are $x_i+x_j\ge1$ for each edge $\{i,j\}$, and the
+objective is $\sum_i w_i x_i$ with $w_i\ge0$. If $\bar x$ is optimal
+for the relaxation, select $S=\{i:\bar x_i\ge1/2\}$. Each edge has an
+endpoint in $S$. The cost satisfies
+\[
+ \sum_{i\in S}w_i\le 2\sum_{i\in S}w_i\bar x_i
+ \le 2\sum_i w_i\bar x_i=2\operatorname{OPT}_{\mathrm{LP}}
+ \le 2\operatorname{OPT}.
+\]
+\end{proof}
+
+\begin{problem}
+Get the dual problem of the following linear optimization problem:
+
+\begin{equation}
+\begin{aligned}
+    \max~~ &c^T x\\
+    \text{s.t.}~~  &Ax \leq b\\
+    & x \geq 0
+\end{aligned}
+\end{equation}
+\end{problem}
+\begin{solution}
+For a multiplier $y\ge0$, the Lagrangian for the maximization is
+$c^Tx+y^T(b-Ax)$. Its supremum over $x\ge0$ is finite exactly
+when $A^Ty\ge c$, in which case it equals $b^Ty$.
+Minimizing this upper bound gives the dual
+$\min\{b^Ty:A^Ty\ge c,\ y\ge0\}$.
+\end{solution}
+
+\begin{problem}
+    Given a directed graph \( G = (V, E) \), where \( V \) is the set of vertices and \( E \) is the set of edges, each edge \( (i, j) \in E \) is associated with a non-negative capacity \( c_{ij} \). The vertex set \( V \) is divided into two disjoint subsets \( S \) and \( T \) such that:
+\[
+S \cup T = V, \quad S \cap T = \emptyset,
+\]
+where the source vertex \( s \in S \) and the sink vertex \( t \in T \).
+
+The minimum cut problem is to find a partition of \( V \) into \( S \) and \( T \) such that the total capacity of edges from \( S \) to \( T \) is minimized. The set of edges from \( S \) to \( T \) is called the \textbf{minimum cut}.
+
+\end{problem}
+\begin{solution}
+Let $y_i\in\{0,1\}$ indicate membership in $S$, with $y_s=1$ and $y_t=0$.
+For each edge $(u,v)$ introduce $z_{uv}\in[0,1]$ and impose
+$z_{uv}\ge y_u-y_v$. Minimize $\sum_{(u,v)\in E}c_{uv}z_{uv}$.
+For any partition, the smallest feasible $z_{uv}$ is one on edges from
+$S$ to $T$ and zero elsewhere, so the objective is the cut capacity.
+
+The relaxation $0\le y_i\le1$ has the same optimal value. For any relaxed
+point, threshold $y$ at a uniform $t\in(0,1)$ to form
+$S_t=\{i:y_i\ge t\}$. Edge $(u,v)$ crosses with probability
+$\max(0,y_u-y_v)\le z_{uv}$. The expected cut cost is at most the
+relaxed objective, so at least one threshold yields a cut of no greater
+cost.
+\end{solution}
+
+
+\end{document}

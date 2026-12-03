@@ -1,0 +1,373 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{array}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[thmmarks,amsmath]{ntheorem}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+\usepackage{caption}
+\usepackage{subcaption}
+%\usepackage{subfigure}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage{bbm}
+\usepackage{multirow}
+
+%\usepackage{dutchcal}
+%\usepackage{boondox-calo}
+\newcommand{\qedwhite}{\hfill \ensuremath{\Box}}
+
+\theorembodyfont{\upshape}
+\theoremseparator{:}
+\newtheorem{theorem}{Theorem}
+\newtheorem{problem}{Problem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+%\newtheorem{corollary}{Corollary}
+\newtheorem*{proof}{Proof}
+\newtheorem*{solution}{Solution}
+\newtheorem*{analysis}{Analysis}
+%\newtheorem{proof}{Proof}[section]
+
+%\newtheorem{proof}{\it Proof}
+\newtheorem{corollary}{Corollary}
+
+\newcommand\mycommfont[1]{\footnotesize\ttfamily\textcolor{black}{#1}}
+\SetCommentSty{mycommfont}
+
+\title{Optimization Methods --- Unconstrained Optimization}
+\author{Bolei Zhang}
+
+\begin{document}
+\maketitle
+
+\section{Descent directions, step sizes, and stopping}
+At a differentiable point $x$, a direction $d$ with $\nabla f(x)^Td<0$
+decreases the objective for sufficiently small positive steps. Gradient
+descent uses $d=-\nabla f(x)$. Exact line search minimizes $f(x+td)$ over
+admissible $t\ge0$. Golden-section search can approximate this minimum
+on a bounded interval where the line objective is unimodal. Armijo
+backtracking instead starts from a trial step and shrinks it until
+\[
+ f(x+td)\le f(x)+c\,t\nabla f(x)^Td,\qquad 0<c<1.
+\]
+For a positive definite quadratic with Hessian $P$, exact line search along
+$-g$, where $g=\nabla f(x)\ne0$, gives $t=g^Tg/(g^TPg)$.
+Stop when a gradient-norm target is reached. For an $m$-strongly convex
+objective, $f(x)-f^\star\le\|\nabla f(x)\|_2^2/(2m)$ supplies a
+corresponding objective-gap certificate.
+
+\section{Newton's method and nonsmooth objectives}
+The quadratic Taylor model gives the Newton direction from
+$\nabla^2 f(x)d=-\nabla f(x)$. A positive definite Hessian makes this a
+descent direction for a nonzero gradient. A damped step uses line search
+to control the update away from a solution. Near a stationary point with
+positive definite Hessian and locally Lipschitz Hessian, full Newton
+steps converge quadratically when initialized sufficiently close.
+In contrast, for an $M$-smooth convex objective, gradient descent with
+step $1/M$ attains an $O(1/k)$ objective bound, and strong convexity with
+parameter $m$ gives a geometric bound with factor $1-m/M$.
+
+For convex $f$, a subgradient $g$ at $x$ satisfies
+$f(y)\ge f(x)+g^T(y-x)$ for all $y$. The subdifferential of $|x|$ at zero
+is $[-1,1]$, and away from zero it contains only $\operatorname{sign}(x)$.
+For $\tfrac12\|Ax-b\|_2^2+\lambda\|x\|_1$, add
+$A^T(Ax-b)$ to any element of $\lambda\partial\|x\|_1$.
+The update $x_{k+1}=x_k-\alpha_k g_k$ can increase the objective at
+individual iterations. Under bounded subgradients and suitable diminishing
+steps, bounds on the best or averaged iterate describe progress.
+
+\section{Worked examples and convergence analysis}
+
+\begin{problem}
+\textbf{Quadratic minimization and least-squares}
+
+    The general convex quadratic minimization problem has the form
+\begin{align}
+&\text{minimize}\quad \frac{1}{2}x^T Px + q^T x + r, 
+\end{align}
+where $P\in S_+^n, q\in \mathbb{R}^n$, and $r\in \mathbb{R}$. This problem can be solved via the optimality conditions, $Px^* +q =0$, which is a set of linear equations. When $P \succ 0$, there is a unique solution, $x^* = -P^{-1}q$. In the more general case when $P$ is not positive definite, any solution of $Px^*=-q$ is optimal for (1); if $Px^*=-q$ does not have a solution, then the problem (1) is unbounded below.
+
+One special case of the quadratic minimization problem that arises very frequently is the least-squares problem
+\begin{align*}
+&\text{minimize}\quad |Ax - b|_2^2 = x^T (A^T A)x - 2(A^T b)^T x + b^T b.\
+\end{align*}
+The optimality conditions
+\begin{align*}
+A^T Ax^{\star} = A^T b
+\end{align*}
+are called the normal equations of the least-squares problem.
+\end{problem}
+
+
+
+\begin{problem}
+\textbf{Unconstrained geometric programming}
+
+Consider an unconstrained geometric program in convex form,
+\begin{align*}
+&\text{minimize}\quad f(x)=\log\left(\sum_{i = 1}^{m}\exp(a_i^T x + b_i)\right).
+\end{align*}
+The optimality condition is
+\begin{align*}
+\nabla f(x^{\star})&=\frac{1}{\sum_{j = 1}^{m}\exp(a_j^T x^{\star} + b_j)}\sum_{i = 1}^{m}\exp(a_i^T x^{\star} + b_i)a_i = 0,
+\end{align*}
+which in general has no analytical solution, so here we must resort to an iterative algorithm. For this problem, $\text{dom} f =\mathbb{R}^n$, so any point can be chosen as the initial point $x^{(0)}$.
+\end{problem}
+
+\begin{definition}
+    Strong convexity
+\end{definition}
+\begin{analysis}
+    Assume $S$ is a convex set containing the iterates and an optimal point. The objective function is strongly convex on $S$, which means that there exists an $m>0$ such that
+\begin{align}
+\nabla^2 f(x)\succeq mI \quad (2)
+\end{align}
+for all $x\in S$. Strong convexity has several interesting consequences. For $x, y \in S$ we have
+\begin{align}
+f(y) = f(x) + \nabla f(x)^T (y - x) + \frac{1}{2}(y - x)^T \nabla^2 f(z)(y - x)
+\end{align}
+for some $z$ on the line segment $[x, y]$. By the strong convexity assumption (2), the last term on the right-hand side is at least $(m/2)||x-y||_2^2$, so we have the inequality
+\begin{align}
+f(y) \geq f(x) + \nabla f(x)^T (y - x) + \frac{m}{2}\|y-x\|_2^2 
+\end{align}
+for all $x$ and $y$ in $S$. When $m=0$, we recover the basic inequality characterizing convexity; for $m>0$  we obtain a better lower bound on $f(y)$ than follows from convexity alone.
+
+We will first show that the inequality (4) can be used to bound $f(x)-p^*$, which is the suboptimality of the point $x$, in terms of $||\nabla f(x)||_2$. The right-hand side of (4) is a convex quadratic function of $y$ (for fixed $x$). Setting the gradient with respect to $y$ equal to zero, we find that $\tilde{y}=x-(1/m)\nabla f(x)$ minimizes the right-hand side. Therefore we have
+\begin{equation}
+\begin{aligned}
+f(y)&\geq f(x)+\nabla f(x)^{T}(y - x)+\frac{m}{2}\|y-x\|_2^2\\
+&\geq f(x)+\nabla f(x)^{T}(\tilde{y} - x)+\frac{m}{2}\|\tilde y-x\|_2^2\\
+&=f(x)-\frac{1}{2m}\|\nabla f(x)\|_2^2.
+\end{aligned}
+\end{equation}
+Since this holds for any $y\in S$, we have
+\begin{equation}
+p^{\star}\geq f(x)-\frac{1}{2m}\|\nabla f(x)\|_2^2.
+\end{equation}
+This inequality shows that if the gradient is small at a point, then the point is nearly optimal. The inequality  can also be interpreted as a condition for suboptimality which generalizes the optimality condition :
+\begin{equation}
+\|\nabla f(x)\|_2\leq(2m\epsilon)^{\frac{1}{2}}\Rightarrow f(x)-p^{\star}\leq\epsilon. \quad (9.10)
+\end{equation}
+We can also derive a bound on $||x-x^*||_2$, the distance between $x$ and any optimal point $x^*$, in terms of $||\nabla f(x)||_2$:
+\begin{equation}
+\|x-x^\star\|_2\leq\frac{2}{m}\|\nabla f(x)\|_2. \quad (9.11)
+\end{equation}
+To see this, we apply (4) with $y=x^*$ to obtain
+\begin{align}
+p^{\star}&=f(x^{\star})\geq f(x)+\nabla f(x)^{T}(x^{\star}-x)+\frac{m}{2}\|x^\star-x\|_2^2\
+&\geq f(x)-\|\nabla f(x)\|_2\|x^\star-x\|_2+\frac{m}{2}\|x^\star-x\|_2^2,
+\end{align}
+where we use the Cauchy-Schwarz inequality in the second inequality. Since $p^*\leq f(x)$, we must have
+\begin{equation}
+    -||\nabla f(x)||_{2} ||x^{\star} - x||_{2} + \frac{m}{2} ||x^{\star} - x||_{2}^{2} \leq 0
+\end{equation}
+from which  follows. One consequence of  is that the optimal point $x^*$ is unique.
+\end{analysis}
+
+
+\begin{definition}
+Smoothness
+\end{definition}
+\begin{analysis}
+    Assume a uniform Hessian upper bound on the region used in the smoothness analysis. That is, for some $M>0$,
+\begin{equation}
+\nabla^{2}f(x)\preceq MI
+\end{equation}
+for all $x\in S$. This upper bound on the Hessian implies for any $x, y \in S$,
+\begin{equation}
+f(y)\leq f(x)+\nabla f(x)^{T}(y - x)+\frac{M}{2}||y - x||_{2}^{2}, \quad (9.13)
+\end{equation}
+which is analogous to (4). If $x-M^{-1}\nabla f(x)$ is in the region where the upper bound applies, evaluating there gives
+\begin{equation}
+p^{\star}\leq f(x)-\frac{1}{2M}||\nabla f(x)||_{2}^{2}, \quad (9.14)
+\end{equation}
+the counterpart of (5).
+
+
+\end{analysis}
+
+\begin{theorem}
+    The gradient descent method with exact line search and backtracking has linear convergence rate for unconstrained convex problems with strong convexity and smoothness.
+\end{theorem}
+\begin{proof}
+    Using the lighter notation \( x^+ = x + t \Delta x \) for \( x(k+1) = x(k) + t(k)\Delta x(k) \), where \( \Delta x = -\nabla f(x) \). For the proof, assume $S=\mathbb R^n$ and suppose there are positive constants $m$ and $M$ such that 
+\[
+mI \preceq \nabla^2 f(x) \preceq MI, \quad \forall x \in S.
+\] 
+Define the function \( \tilde{f}: \mathbb{R} \to \mathbb{R} \) by
+\[
+\tilde{f}(t) = f(x - t \nabla f(x)),
+\]
+i.e., \( \tilde{f} \) as a function of the step length \( t \) in the negative gradient direction. In the following discussion, we will only consider \( t \) for which \( x - t \nabla f(x) \in S \). 
+
+From the inequality (9.13), with \( y = x - t \nabla f(x) \), we obtain a quadratic upper bound on \( \tilde{f} \):
+\[
+\tilde{f}(t) \leq f(x) - t \| \nabla f(x) \|^2 + \frac{Mt^2}{2} \| \nabla f(x) \|^2.
+\]
+\textbf{Analysis for Exact Line Search}  
+We now assume that an exact line search is used, and minimize over \( t \) both sides of the inequality (9.17). On the left-hand side, we get  
+\[
+\tilde{f}(t_{\text{exact}}),
+\]  
+where \( t_{\text{exact}} \) is the step length that minimizes \( \tilde{f}(t) \).  
+
+The step length that minimizes \( \tilde{f} \) is on the right-hand side, which is a simple quadratic, minimized by \( t = \frac{1}{M} \), and has the minimum value 
+\[
+f(x) - \frac{1}{2M} \| \nabla f(x) \|_2^2.
+\]  
+Therefore, we have 
+\[
+f(x^+) = \tilde{f}(t_{\text{exact}}) \leq f(x) - \frac{1}{2M} \| \nabla f(x) \|_2^2.
+\]  
+Subtracting \( p^\star \) from both sides, we get  
+\[
+f(x^+) - p^\star \leq f(x) - p^\star - \frac{1}{2M} \| \nabla f(x) \|_2^2.
+\]  
+We combine this with  
+\[
+\| \nabla f(x) \|_2^2 \geq 2m(f(x) - p^\star)
+\]  
+(which follows from (5)) to conclude  
+\[
+f(x^+) - p^\star \leq (1 - \frac{m}{M})(f(x) - p^\star).
+\]  
+Applying this inequality recursively, we find that  
+\[
+f(x^{(k)}) - p^\star \leq c^k (f(x^{(0)}) - p^\star), 
+\]  
+where \( c = 1 - \frac{m}{M} < 1 \), which shows that \( f(x^{(k)}) \) converges to \( p^\star \) as \( k \to \infty \). In particular, we must have  
+\[
+f(x^{(k)}) - p^\star \leq \epsilon
+\]  
+after at most  
+\[
+\frac{\log((f(x^{(0)}) - p^\star) / \epsilon)}{\log(1 / c)} 
+\]  
+iterations of the gradient method with exact line search.
+
+This bound on the number of iterations required, even though crude, can give some insight into the gradient method. The numerator,  
+\[
+\log((f(x^{(0)}) - p^\star) / \epsilon),
+\]  
+can be interpreted as the logarithm of the ratio of the initial suboptimality (i.e., the gap between \( f(x^{(0)}) \) and \( p^\star \)) to the final suboptimality (i.e., less than \( \epsilon \)). This term suggests that the number of iterations depends on how good the initial point is and what the final required accuracy is.
+
+The denominator \( \log(1 / c) \), is a function of \( M / m \), which we have seen is a bound on the condition number of \( \nabla^2 f(x) \) over \( S \), or the condition number of the sublevel sets \( \{ z \mid f(z) \leq \alpha \} \). For large condition number bound \( M / m \), we have  
+\[
+\log(1 / c) = -\log(1 - m / M) \approx m / M,
+\]  
+so our bound on the number of iterations required increases approximately linearly with increasing \( M / m \).
+
+We will see that the gradient method does in fact require a large number of iterations when the Hessian of \( f \), near \( x^\star \), has a large condition number. Conversely, when the sublevel sets of \( f \) are relatively isotropic, so that the condition number bound \( M / m \) can be chosen to be relatively small, the bound  shows that convergence is rapid, since \( c \) is small, or at least not too close to one.
+
+The bound  shows that the error \( f(x^{(k)}) - p^\star \) converges to zero at least as fast as a geometric series. In the context of iterative numerical methods, this is called \textit{linear convergence}, since the error lies below a line on a log-linear plot of error versus iteration number.
+
+\textbf{Analysis for Backtracking Line Search}
+
+Now we consider the case where a backtracking line search is used in the gradient descent method. We will show that the backtracking exit condition,  
+\[
+\tilde{f}(t) \leq f(x) - \alpha t \| \nabla f(x) \|_2^2,
+\]  
+is satisfied whenever \( 0 \leq t \leq 1 / M \). First, note that  
+\[
+0 \leq t \leq 1 / M \implies -t + \frac{M t^2}{2} \leq -t / 2
+\]  
+(which follows from the convexity of \( -t + \frac{M t^2}{2} \)). Using this result and the bound (9.17), we have, for \( 0 \leq t \leq 1 / M \),  
+\[
+\tilde{f}(t) \leq f(x) - t \| \nabla f(x) \|_2^2 + \frac{M t^2}{2} \| \nabla f(x) \|_2^2
+\leq f(x) - \frac{t}{2} \| \nabla f(x) \|_2^2
+\leq f(x) - \alpha t \| \nabla f(x) \|_2^2,
+\]  
+since \( \alpha < 1 / 2 \). Therefore, the backtracking line search terminates either with \( t = 1 \) or with a value \( t \geq \beta / M \). This provides a lower bound on the decrease in the objective function. 
+
+In the first case, we have  
+\[
+f(x^+) \leq f(x) - \alpha \| \nabla f(x) \|_2^2,
+\]  
+and in the second case, we have  
+\[
+f(x^+) \leq f(x) - \frac{\beta \alpha}{M} \| \nabla f(x) \|_2^2.
+\]  
+Putting these together, we always have  
+\[
+f(x^+) \leq f(x) - \min\{\alpha, \beta \alpha / M\} \| \nabla f(x) \|_2^2.
+\]  
+
+Now we can proceed exactly as in the case of exact line search. Subtracting \( p^\star \) from both sides, we get  
+\[
+f(x^+) - p^\star \leq f(x) - p^\star - \min\{\alpha, \beta \alpha / M\} \| \nabla f(x) \|_2^2,
+\]  
+and combine this with  
+\[
+\| \nabla f(x) \|_2^2 \geq 2m(f(x) - p^\star)
+\]  
+to obtain  
+\[
+f(x^+) - p^\star \leq \big( 1 - \min\{2m\alpha, 2\beta\alpha m / M\} \big)(f(x) - p^\star).
+\]  
+
+From this, we conclude  
+\[
+f(x^{(k)}) - p^\star \leq c^k (f(x^{(0)}) - p^\star),
+\]  
+where  
+\[
+c = 1 - \min\{2m\alpha, 2\beta\alpha m / M\} < 1.
+\]  
+
+In particular, \( f(x^{(k)}) \) converges to \( p^\star \) at least as fast as a geometric series with an exponent that depends (at least in part) on the condition number bound \( M / m \). In the terminology of iterative methods, the convergence is \emph{at least linear}.
+
+
+\end{proof}
+
+\begin{problem}
+    For the function \( f(x) = -\log x + x \), starting with the initial point \( x^{(0)} = 3 \) and using a fixed step size of \( \alpha = 0.1 \), calculate the value of \( x^{(1)} \) after one step of gradient descent.
+
+\end{problem}
+\begin{solution}
+    Given the function:
+\[
+f(x) = -\log x + x
+\]
+
+The derivative of \( f(x) \) is:
+\[
+f'(x) = -\frac{1}{x} + 1
+\]
+
+With the initial point \( x^{(0)} = 3 \) and a step size of \( \alpha = 0.1 \), we compute the gradient at \( x^{(0)} \):
+\[
+f'(3) = -\frac{1}{3} + 1 = \frac{2}{3}
+\]
+
+The update rule for gradient descent is:
+\[
+x^{(1)} = x^{(0)} - \alpha f'(x^{(0)})
+\]
+
+Thus, the updated value after one step is:
+\[
+x^{(1)} \approx 2.9333
+\]
+\end{solution}
+
+
+\end{document}

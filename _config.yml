@@ -151,6 +151,9 @@ keep_files:
   - .svn
 encoding: "utf-8"
 markdown_ext: "markdown,mkdown,mkdn,mkd,md"
+# Reveal.js loads the lecture Markdown directly, including its LaTeX braces.
+optional_front_matter:
+  enabled: false
 
 
 # Conversion
